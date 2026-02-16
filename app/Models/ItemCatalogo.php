@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class ItemCatalogo extends Model
+{
+    protected $table = 'items_catalogo';
+
+    protected $fillable = [
+        'nombre',
+        'descripcion',
+        'tipo',
+        'precio',
+        'codigo_interno',
+        'activo',
+    ];
+
+    public function examenes(): BelongsToMany
+    {
+        return $this->belongsToMany(ItemCatalogo::class, 'perfil_contenido', 'perfil_id', 'examen_id')->using(PerfilContenido::class);
+    }
+
+    public function perfiles(): BelongsToMany
+    {
+        return $this->belongsToMany(ItemCatalogo::class, 'perfil_contenido', 'examen_id', 'perfil_id')->using(PerfilContenido::class);
+    }
+
+    public function estructuraExamen(): HasMany
+    {
+        return $this->hasMany(EstructuraExamen::class, 'examen_id', 'id');
+    }
+}

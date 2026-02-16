@@ -46,8 +46,8 @@ return new class extends Migration
 
         // 4. Perfil Contenido (Pivot Mucho a Muchos entre Perfiles y Exámenes)
         Schema::create('perfil_contenido', function (Blueprint $table) {
-            $table->foreignId('perfil_id')->constrained('items_catalogo')->onDelete('cascade');
-            $table->foreignId('examen_id')->constrained('items_catalogo')->onDelete('cascade');
+            $table->foreignId('perfil_id')->constrained('items_catalogo', 'id')->onDelete('cascade');
+            $table->foreignId('examen_id')->constrained('items_catalogo', 'id')->onDelete('cascade');
             $table->timestamps();
             $table->primary(['perfil_id', 'examen_id']);
         });
@@ -55,8 +55,8 @@ return new class extends Migration
         // 5. Estructura de los Exámenes (La jerarquía técnica interna)
         Schema::create('estructura_examen', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('examen_id')->constrained('items_catalogo')->onDelete('cascade');
-            $table->foreignId('parent_id')->nullable()->constrained('estructura_examen')->onDelete('cascade');
+            $table->foreignId('examen_id')->constrained('items_catalogo', 'id')->onDelete('cascade');
+            $table->foreignId('parent_id')->nullable()->constrained('estructura_examen', 'id')->onDelete('cascade');
             $table->string('nombre', 150);
             $table->enum('tipo', ['seccion', 'parametro']);
             $table->integer('orden')->default(0);
@@ -66,7 +66,7 @@ return new class extends Migration
         // 6. Configuración de Parámetros
         Schema::create('parametros_config', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('estructura_id')->unique()->constrained('estructura_examen')->onDelete('cascade');
+            $table->foreignId('estructura_examen_id')->unique()->constrained('estructura_examen', 'id')->onDelete('cascade');
             $table->string('unidad_medida', 20)->nullable();
             $table->text('rango_referencia_texto')->nullable();
             $table->enum('tipo_dato', ['numerico', 'texto', 'booleano', 'seleccion', 'formula'])->default('numerico');
@@ -79,9 +79,9 @@ return new class extends Migration
         // 7. Órdenes (Transaccional)
         Schema::create('ordenes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('paciente_id')->constrained();
-            $table->foreignId('doctor_id')->nullable()->constrained();
-            $table->foreignId('user_id')->constrained(); // Recepcionista
+            $table->foreignId('paciente_id')->constrained('pacientes', 'id');
+            $table->foreignId('doctor_id')->nullable()->constrained('doctores', 'id');
+            $table->foreignId('user_id')->constrained('users', 'id'); // Recepcionista
             $table->string('codigo_orden', 20)->unique();
             $table->decimal('total_neto', 10, 2);
             $table->enum('estado', ['pendiente', 'en_proceso', 'validado', 'entregado', 'anulado'])->default('pendiente');
@@ -91,8 +91,8 @@ return new class extends Migration
         // 8. Detalle de la Orden (Items comprados)
         Schema::create('orden_detalles', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('orden_id')->constrained()->onDelete('cascade');
-            $table->foreignId('item_id')->constrained('items_catalogo');
+            $table->foreignId('orden_id')->constrained('ordenes', 'id')->onDelete('cascade');
+            $table->foreignId('item_id')->constrained('items_catalogo', 'id');
             $table->decimal('precio_aplicado', 10, 2);
             $table->timestamps();
         });
@@ -100,8 +100,8 @@ return new class extends Migration
         // 9. Resultados Clínicos
         Schema::create('resultados', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('orden_id')->constrained()->onDelete('cascade');
-            $table->foreignId('estructura_id')->constrained('estructura_examen');
+            $table->foreignId('orden_id')->constrained('ordenes', 'id')->onDelete('cascade');
+            $table->foreignId('estructura_examen_id')->constrained('estructura_examen', 'id');
             $table->text('valor_resultado')->nullable();
             $table->boolean('alerta_fuera_rango')->default(false);
             $table->foreignId('validado_por')->nullable()->constrained('users', 'id');
@@ -118,8 +118,8 @@ return new class extends Migration
 
         Schema::create('resultados_antibiograma', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('resultado_id')->constrained('resultados')->onDelete('cascade');
-            $table->foreignId('antibiotico_id')->constrained('antibioticos');
+            $table->foreignId('resultado_id')->constrained('resultados', 'id')->onDelete('cascade');
+            $table->foreignId('antibiotico_id')->constrained('antibioticos', 'id');
             $table->char('sensibilidad', 1); // S, I, R
             $table->timestamps();
         });

@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Resultado extends Model
+{
+    protected $table = 'resultados';
+
+    protected $fillable = [
+        'orden_id',
+        'estructura_examen_id',
+        'valor_resultado',
+        'alerta_fuera_rango',
+        'validado_por',
+    ];
+
+    public function orden(): BelongsTo
+    {
+        return $this->belongsTo(Orden::class, 'orden_id', 'id');
+    }
+
+    public function parametro(): BelongsTo
+    {
+        return $this->belongsTo(EstructuraExamen::class, 'estructura_examen_id', 'id');
+    }
+
+    public function validadoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'validado_por', 'id');
+    }
+
+    public function resultadosAntibiograma(): HasMany
+    {
+        return $this->hasMany(ResultadoAntibiograma::class, 'resultado_id', 'id');
+    }
+}
