@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
-class PerfilContenido extends Model
+class PerfilContenido extends Pivot
 {
     protected $table = 'perfil_contenido';
 
