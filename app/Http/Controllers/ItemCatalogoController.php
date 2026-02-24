@@ -3,23 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Models\ItemCatalogo;
+use App\Services\ItemCatalogoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ItemCatalogoController extends Controller
 {
+    public function __construct(private readonly ItemCatalogoService $itemCatalogoService)
+    {
+        
+    }
     public function index(Request $request)
     {
         try {
-            $items = ItemCatalogo::query()
-                ->withCount('examenes')
-                ->get();
+            $tipo = $request->query('tipo');
+            $paginado = $request->boolean('paginado', false);
+            $perPage = $request->query('per_page', 10);
+
+            $items = $this->itemCatalogoService->get([
+                'tipo' => $tipo,
+                'paginado' => $paginado,
+                'perPage' => $perPage
+            ]);
+
+
             return response()->json($items, 200);
         } catch (\Throwable $th) {
-            return response()->json([
-                'message' => 'Error al obtener los items del catálogo',
-                'error' => $th->getMessage(),
-            ], 500);
+            return response()->json($th->getMessage(), 500);
         }
     }
 
