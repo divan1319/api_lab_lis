@@ -1,0 +1,39 @@
+services:
+  # 1. Aplicación Laravel (PHP-FPM)
+  app:
+    build: .
+    container_name: api_lab_lis
+    restart: always
+    env_file: .env
+    volumes:
+      - ./storage:/var/www/storage
+    networks:
+      - laravel_production
+
+  # 2. Servidor Web (Nginx)
+  web:
+    image: nginx:alpine
+    container_name: web_lab_lis
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+      - redis
+    networks:
+      - laravel_production
+
+  redis:
+    image: redis:alpine
+    container_name: redis_lab_lis
+    restart: always
+    command: redis-server --appendonly yes # Guarda datos en disco para no perder cache en reinicios
+    networks:
+      - laravel_production
+
+networks:
+  laravel_production:
+    driver: bridge
