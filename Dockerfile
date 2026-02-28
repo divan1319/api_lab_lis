@@ -38,6 +38,9 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www
 COPY . .
 
+# BORRAR cualquier caché de servicios/paquetes previa que se haya colado desde el host
+RUN rm -rf bootstrap/cache/*.php
+
 # Optimización de Composer para PROD
 RUN composer install --no-dev --optimize-autoloader --no-scripts
 

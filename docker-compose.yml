@@ -4,7 +4,7 @@ services:
     build: .
     container_name: api_lab_lis
     restart: always
-    env_file: .env
+    env_file: .env.production
     volumes:
       - ./storage:/var/www/storage
     networks:
@@ -33,6 +33,18 @@ services:
     command: redis-server --appendonly yes # Guarda datos en disco para no perder cache en reinicios
     networks:
       - laravel_production
+  
+  worker:
+    build: .             # Usa el Dockerfile de producción (el que tiene OPcache)
+    container_name: worker_lab_lis
+    restart: always      # Vital para que si el proceso muere, Docker lo levante
+    env_file: .env.production
+    depends_on:
+      - app
+      - redis
+    networks:
+      - laravel_production
+    command: php artisan queue:work --verbose --tries=3 --timeout=90
 
 networks:
   laravel_production:

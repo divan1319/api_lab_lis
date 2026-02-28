@@ -12,6 +12,8 @@ services:
       - ./storage:/var/www/storage
     networks:
       - dev_net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   # Nginx para desarrollo
   web:
@@ -33,6 +35,24 @@ services:
     container_name: redis_lab_lis_dev
     networks:
       - dev_net
+  
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: worker_lab_lis_dev
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - .:/var/www
+      - ./storage:/var/www/storage
+    depends_on:
+      - app
+      - redis
+    networks:
+      - dev_net
+    command: php artisan queue:work --verbose --tries=3 --timeout=90
 
 networks:
   dev_net:
