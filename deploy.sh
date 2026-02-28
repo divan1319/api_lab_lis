@@ -23,7 +23,7 @@ docker exec -it api_lab_lis php artisan view:cache
 docker exec -it api_lab_lis php artisan event:cache
 
 # 3. Migraciones (con --force porque es producción)
-echo "🗄️  Ejecutando migraciones..."
+#echo "🗄️  Ejecutando migraciones..."
 #docker exec -it api_lab_lis php artisan migrate --force
 
 echo "🔄 Reiniciando Worker..."
