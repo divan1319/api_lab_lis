@@ -5,27 +5,29 @@ namespace App\Http\Controllers;
 use App\Models\EstructuraExamen;
 use App\Models\ItemCatalogo;
 use App\Models\ParametroConfig;
+use App\Services\CatalogoTreeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CatalogoTreeController extends Controller
 {
-    public function show($id)
+
+    public function __construct(private readonly CatalogoTreeService $catalogoTreeService){}
+    
+    public function show(Request $request, $id)
     {
         try {
-            $examen = ItemCatalogo::where('tipo', 'examen')->findOrFail($id);
 
-            // Obtenemos los nodos raíz y cargamos recursivamente sus hijos
-            $estructura = EstructuraExamen::where('examen_id', $id)
-                ->whereNull('parent_id')
-                ->with(['children.children.children', 'parametroConfig']) // Hasta 4 niveles de profundidad
-                ->orderBy('orden')
-                ->get();
+            $paginado = $request->boolean('paginado', false);
+            $perPage = $request->query('per_page', 10);
 
-            return response()->json([
-                'examen' => $examen,
-                'arbol' => $estructura
+            $estructura = $this->catalogoTreeService->getTree(params:[
+                'id' => $id,
+                'paginado' => $paginado,
+                'perPage' => $perPage
             ]);
+
+            return response()->json($estructura, 200);
         } catch (\Throwable $th) {
             return response()->json([
                 'message' => 'Error al obtener el árbol del catálogo',
