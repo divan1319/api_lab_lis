@@ -6,6 +6,8 @@ use App\Models\ItemCatalogo;
 use App\Services\ItemCatalogoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class ItemCatalogoController extends Controller
 {
@@ -41,19 +43,13 @@ class ItemCatalogoController extends Controller
                 'descripcion' => 'nullable|string',
                 'tipo' => 'required|in:perfil,examen',
                 'precio' => 'required|numeric|min:0',
-                'codigo_interno' => 'nullable|string|unique:items_catalogo,codigo_interno'
+                'codigo_interno' => 'nullable|string|unique:items_catalogo,codigo_interno',
+                'examenes_ids' => 'nullable|array'
             ]);
 
-            return DB::transaction(function () use ($data, $request) {
-                $item = ItemCatalogo::create($data);
+            $item = $this->itemCatalogoService->store($data);
+            return response()->json($item, 201);
 
-                // Si es perfil, vinculamos exámenes iniciales si existen
-                if ($data['tipo'] === 'perfil' && $request->has('examenes_ids')) {
-                    $item->examenes()->sync($request->examenes_ids);
-                }
-
-                return response()->json($item, 201);
-            });
         } catch (\Throwable $th) {
             return response()->json([
                 'message' => 'Error al crear el item del catálogo',
@@ -62,29 +58,29 @@ class ItemCatalogoController extends Controller
         }
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, ItemCatalogo $item)
     {
         try {
-            $item = ItemCatalogo::findOrFail($id);
-
-            $data = $request->validate([
+            $request->validate([
                 'nombre' => 'string|max:150',
+                'descripcion' => 'nullable|string',
                 'precio' => 'numeric|min:0',
                 'activo' => 'boolean',
-                'examenes_ids' => 'array'
+                'codigo_interno' => ['nullable', 'string', Rule::unique('items_catalogo', 'codigo_interno')->ignore($item->id)], //para que no valide el mismo registro
+                'examenes_ids' => 'nullable|array'
             ]);
 
-            $item->update($data);
+            $data = $request->all();
+            
 
-            if ($item->tipo === 'perfil' && isset($data['examenes_ids'])) {
-                $item->examenes()->sync($data['examenes_ids']);
-            }
+            $item = $this->itemCatalogoService->update(item: $item, data: $data);
 
             return response()->json($item, 200);
         } catch (\Throwable $th) {
+            Log::error('error al actualizar', [$th]);
             return response()->json([
                 'message' => 'Error al actualizar el item del catálogo',
-                'error' => $th->getMessage(),
+                'error' => $th,
             ], 500);
         }
     }

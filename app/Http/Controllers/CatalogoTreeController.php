@@ -53,7 +53,7 @@ class CatalogoTreeController extends Controller
             ]);
 
             $node = DB::transaction(function () use ($data, $examenId) {
-                $node = EstructuraExamen::updateOrCreate(
+                $node = EstructuraExamen::query()->updateOrCreate(
                     ['id' => $data['id'] ?? null],
                     [
                         'examen_id' => $examenId,

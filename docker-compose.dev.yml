@@ -42,8 +42,7 @@ services:
       dockerfile: Dockerfile.dev
     container_name: worker_lab_lis_dev
     restart: always
-    env_file:
-      - .env
+    env_file: .env
     volumes:
       - .:/var/www
       - ./storage:/var/www/storage

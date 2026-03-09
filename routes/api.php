@@ -13,7 +13,7 @@ Route::prefix('catalogo')->group(function () {
     // CRUD Comercial
     Route::get('/', [ItemCatalogoController::class, 'index']);
     Route::post('/', [ItemCatalogoController::class, 'store']);
-    Route::put('/{id}', [ItemCatalogoController::class, 'update']);
+    Route::put('/{item}', [ItemCatalogoController::class, 'update']);
     Route::delete('/{id}', [ItemCatalogoController::class, 'destroy']);
 
     // Gestión de la Estructura Clínica (Heces, Hemogramas, etc.)
