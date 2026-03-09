@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,6 +19,17 @@ class ItemCatalogo extends Model
         'codigo_interno',
         'activo',
     ];
+
+    protected $appends = ['examenes_ids'];
+    
+    protected function examenesIds(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->relationLoaded('examenes')
+                ? $this->examenes->pluck('id')
+                : $this->examenes()->pluck('id')
+        );
+    }
 
     public function examenes(): BelongsToMany
     {
