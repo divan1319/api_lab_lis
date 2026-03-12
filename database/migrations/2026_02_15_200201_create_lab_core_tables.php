@@ -12,6 +12,7 @@ return new class extends Migration
         // 1. Pacientes
         Schema::create('pacientes', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users', 'id');
             $table->string('nombres', 100);
             $table->string('apellidos', 100);
             $table->date('fecha_nacimiento');
@@ -26,6 +27,7 @@ return new class extends Migration
         // 2. Doctores
         Schema::create('doctores', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users', 'id');
             $table->string('nombre_doctor', 150);
             $table->string('jvpm', 20)->nullable();
             $table->decimal('comision_porcentaje', 5, 2)->default(0);
@@ -80,8 +82,8 @@ return new class extends Migration
         Schema::create('ordenes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('paciente_id')->constrained('pacientes', 'id');
-            $table->foreignId('doctor_id')->nullable()->constrained('doctores', 'id');
-            $table->foreignId('user_id')->constrained('users', 'id'); // Recepcionista
+            $table->foreignId('tecnico_id')->nullable()->constrained('users', 'id');
+            $table->foreignId('recepcionista_id')->constrained('users', 'id'); // Recepcionista
             $table->string('codigo_orden', 20)->unique();
             $table->decimal('total_neto', 10, 2);
             $table->enum('estado', ['pendiente', 'en_proceso', 'validado', 'entregado', 'anulado'])->default('pendiente');
