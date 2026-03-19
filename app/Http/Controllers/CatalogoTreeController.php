@@ -40,21 +40,21 @@ class CatalogoTreeController extends Controller
     {
         try {
             $data = $request->validate([
-                'id' => 'nullable|exists:estructura_examen,id',
                 'parent_id' => 'nullable|exists:estructura_examen,id',
                 'nombre' => 'required|string|max:150',
                 'tipo' => 'required|in:seccion,parametro',
                 'orden' => 'integer',
                 'config' => 'nullable|array',
                 'config.unidad_medida' => 'nullable|string',
-                'config.tipo_dato' => 'required_if:tipo,parametro',
+                'config.tipo_dato' => 'nullable|string',
                 'config.opciones_seleccion' => 'nullable|array',
-                'config.formula' => 'nullable|string'
+                'config.formula' => 'nullable|string',
+                'config.decimales' => 'nullable|integer',
+                'config.rango_referencia_texto' => 'nullable|string',
             ]);
 
             $node = DB::transaction(function () use ($data, $examenId) {
-                $node = EstructuraExamen::query()->updateOrCreate(
-                    ['id' => $data['id'] ?? null],
+                $node = EstructuraExamen::query()->create(
                     [
                         'examen_id' => $examenId,
                         'parent_id' => $data['parent_id'] ?? null,
@@ -66,13 +66,20 @@ class CatalogoTreeController extends Controller
 
                 // Si es parámetro, guardamos su configuración técnica
                 if ($data['tipo'] === 'parametro' && isset($data['config'])) {
-                    ParametroConfig::updateOrCreate(
-                        ['estructura_id' => $node->id],
-                        $data['config']
+                    ParametroConfig::query()->create(
+                        [
+                            'estructura_examen_id' => $node->id,
+                            'unidad_medida' => $data['config']['unidad_medida'] ?? null,
+                            'tipo_dato' => $data['config']['tipo_dato'],
+                            'opciones_seleccion' => $data['config']['opciones_seleccion'] ?? null,
+                            'formula' => $data['config']['formula'] ?? null,
+                            'decimales' => $data['config']['decimales'] ?? 2,
+                            'rango_referencia_texto' => $data['config']['rango_referencia_texto'] ?? null,
+                        ]
                     );
                 }
 
-                return $node->load('config');
+                return $node->load('parametroConfig');
             });
             return response()->json($node, 200);
         } catch (\Throwable $th) {
