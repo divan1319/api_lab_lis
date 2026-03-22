@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreEstructuraNodeRequest;
 use App\Http\Requests\UpdateEstructuraNodeRequest;
 use App\Models\EstructuraExamen;
+use App\Models\ItemCatalogo;
 use App\Services\CatalogoTreeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,12 @@ class CatalogoTreeController extends Controller
                 'perPage' => $perPage,
             ]);
 
-            return response()->json($estructura, 200);
+            $data = [
+                'estructura' => $estructura,
+                'examen' => ItemCatalogo::query()->findOrFail($id)->only('id', 'nombre', 'descripcion', 'precio', 'codigo_interno'),
+            ];
+
+            return response()->json($data, 200);
         } catch (\Throwable $th) {
             return response()->json([
                 'message' => 'Error al obtener el árbol del catálogo',
