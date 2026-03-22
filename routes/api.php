@@ -19,8 +19,10 @@ Route::prefix('catalogo')->group(function () {
     // Gestión de la Estructura Clínica (Heces, Hemogramas, etc.)
     Route::prefix('{examenId}/estructura')->group(function () {
         Route::get('/', [CatalogoTreeController::class, 'show']);
-        Route::post('/nodos', [CatalogoTreeController::class, 'storeNode']);
+        Route::post('/', [CatalogoTreeController::class, 'store']);
+        Route::put('/{estructuraExamenId}', [CatalogoTreeController::class, 'update']);
     });
+
 
     // Eliminar nodo individual
     Route::delete('nodos/{id}', [CatalogoTreeController::class, 'deleteNode']);
