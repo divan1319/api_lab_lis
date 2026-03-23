@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('telefono', 20)->nullable();
             $table->string('email', 100)->nullable();
             $table->text('direccion')->nullable();
+            $table->boolean('activo')->default(true);
             $table->timestamps();
         });
 
@@ -62,6 +63,7 @@ return new class extends Migration
             $table->string('nombre', 150);
             $table->enum('tipo', ['seccion', 'parametro']);
             $table->integer('orden')->default(0);
+            $table->boolean('activo')->default(true);
             $table->timestamps();
         });
 

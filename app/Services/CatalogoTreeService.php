@@ -87,10 +87,22 @@ class CatalogoTreeService
         });
     }
 
+    /**
+     * Actualiza un nodo en la estructura de un examen (sección o parámetro).
+     *
+     * @param  int  $estructuraExamenId
+     * @param  array  $data
+     * @return EstructuraExamen
+     */
     public function update(int $estructuraExamenId, array $data){
         return DB::transaction(function () use ($estructuraExamenId, $data) {
             $estructuraExamen = EstructuraExamen::findOrFail($estructuraExamenId);
-            
+
+            // Si es una sección, sincroniza el estado activo de los hijos.
+            if($data['tipo'] === 'seccion'){
+                $this->syncChildrenStatus($estructuraExamen);
+            }
+            // Si es un parámetro, actualiza la configuración del parámetro.
             if ($data['tipo'] === 'parametro' && isset($data['config'])) {
                 $this->parametroConfigService->update(parametroConfigId: $estructuraExamen->parametroConfig->id, data:[
                     'unidad_medida' => $data['config']['unidad_medida'] ?? null,
@@ -107,5 +119,40 @@ class CatalogoTreeService
 
             return $estructuraExamen->load('parametroConfig');
         });
+    }
+
+    /**
+     * Sincroniza el estado activo de los hijos de una sección.
+     *
+     * @param  EstructuraExamen  $estructuraExamen
+     * @return EstructuraExamen
+     */
+    public function syncChildrenStatus(EstructuraExamen $estructuraExamen): EstructuraExamen
+    {
+        $ids = $this->getDescendantIds($estructuraExamen);
+    
+        if (!empty($ids)) {
+            EstructuraExamen::whereIn('id', $ids)->update(['activo' => !$estructuraExamen->activo]);
+        }
+    
+        return $estructuraExamen;
+    }
+    
+    /**
+     * Obtiene los IDs de los descendientes de un nodo.
+     *
+     * @param  EstructuraExamen  $node
+     * @return array
+     */
+    private function getDescendantIds(EstructuraExamen $node): array
+    {
+        $ids = [];
+    
+        foreach ($node->children as $child) {
+            $ids[] = $child->id;
+            array_push($ids, ...$this->getDescendantIds($child));
+        }
+    
+        return $ids;
     }
 }

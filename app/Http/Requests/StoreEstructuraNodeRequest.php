@@ -21,6 +21,7 @@ class StoreEstructuraNodeRequest extends FormRequest
             'parent_id' => ['nullable', 'exists:estructura_examen,id'],
             'nombre' => ['required', 'string', 'max:150'],
             'tipo' => ['required', Rule::in(['seccion', 'parametro'])],
+            'activo' => ['boolean'],
             'orden' => ['integer'],
             'config' => ['nullable', 'array'],
             'config.unidad_medida' => ['nullable', 'string'],

@@ -17,6 +17,7 @@ class EstructuraExamen extends Model
         'nombre',
         'tipo',
         'orden',
+        'activo',
     ];
 
     public function children(): HasMany

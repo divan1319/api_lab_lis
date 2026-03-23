@@ -62,18 +62,7 @@ class CatalogoTreeController extends Controller
     public function update(UpdateEstructuraNodeRequest $request, int|string $examenId, int|string $estructuraExamenId): JsonResponse
     {
         try {
-            $data = $request->validate([
-                'nombre' => 'string|max:150',
-                'orden' => 'integer',
-                'tipo' => 'string|in:seccion,parametro',
-                'config' => 'nullable|array',
-                'config.unidad_medida' => 'nullable|string',
-                'config.tipo_dato' => 'string|in:numerico,texto,booleano,seleccion,formula',
-                'config.opciones_seleccion' => 'nullable|array',
-                'config.formula' => 'nullable|string',
-                'config.decimales' => 'integer',
-                'config.rango_referencia_texto' => 'nullable|string',
-            ]);
+            $data = $request->validated();
 
 
             $node = $this->catalogoTreeService->update(
