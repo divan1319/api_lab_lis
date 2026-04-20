@@ -2,22 +2,22 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[Table('resultados')]
+#[Fillable([
+    'orden_id',
+    'estructura_examen_id',
+    'valor_resultado',
+    'alerta_fuera_rango',
+    'validado_por',
+])]
 class Resultado extends Model
 {
-    protected $table = 'resultados';
-
-    protected $fillable = [
-        'orden_id',
-        'estructura_examen_id',
-        'valor_resultado',
-        'alerta_fuera_rango',
-        'validado_por',
-    ];
-
     public function orden(): BelongsTo
     {
         return $this->belongsTo(Orden::class, 'orden_id', 'id');

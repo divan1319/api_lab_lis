@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable([
+    'name',
+    'slug',
+    'description',
+])]
 class Role extends Model
 {
-    protected $fillable = [
-        'name',
-        'slug',
-        'description'
-    ];
-
     public function menus()
     {
         return $this->belongsToMany(Menu::class);

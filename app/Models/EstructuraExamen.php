@@ -2,24 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[Table('estructura_examen')]
+#[Fillable([
+    'examen_id',
+    'parent_id',
+    'nombre',
+    'tipo',
+    'orden',
+    'activo',
+])]
 class EstructuraExamen extends Model
 {
-    protected $table = 'estructura_examen';
-
-    protected $fillable = [
-        'examen_id',
-        'parent_id',
-        'nombre',
-        'tipo',
-        'orden',
-        'activo',
-    ];
-
     public function children(): HasMany
     {
         return $this->hasMany(EstructuraExamen::class, 'parent_id', 'id');
