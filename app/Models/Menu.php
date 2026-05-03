@@ -4,19 +4,37 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'parent_id',
     'name',
     'route',
     'icon',
+    'type',
     'sort_order',
+    'is_active',
 ])]
 class Menu extends Model
 {
+    use SoftDeletes;
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'sort_order' => 'integer',
+        ];
+    }
+
     public function roles()
     {
         return $this->belongsToMany(Role::class, 'menu_role');
+    }
+
+    public function parent()
+    {
+        return $this->belongsTo(Menu::class, 'parent_id');
     }
 
     public function children()

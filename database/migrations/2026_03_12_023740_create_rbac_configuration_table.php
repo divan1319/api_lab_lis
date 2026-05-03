@@ -17,7 +17,9 @@ return new class extends Migration
             $table->string('name')->unique(); // Ej: 'Administrador'
             $table->string('slug')->unique(); // Ej: 'admin'
             $table->string('description')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
+            $table->softDeletes();
         });
 
         // 2. Tabla de Permisos (Adaptada para Permisos por Módulo)
@@ -25,8 +27,10 @@ return new class extends Migration
             $table->id();
             $table->string('name');           // Ej: 'Crear Usuarios'
             $table->string('slug')->unique(); // Ej: 'usuarios.crear'
-            $table->string('group')->nullable(); // Ej: 'Usuarios' (Agrupador lógico para el Frontend)
+            $table->string('group')->nullable()->index(); // Ej: 'Usuarios' (Agrupador lógico para el Frontend)
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
+            $table->softDeletes();
         });
 
         // 3. Tabla de Menús
@@ -36,8 +40,11 @@ return new class extends Migration
             $table->string('name');           // Nombre a mostrar (Ej: 'Dashboard')
             $table->string('route')->nullable(); // Ruta o URL (Ej: '/dashboard')
             $table->string('icon')->nullable();  // Clase de icono (Ej: 'fas fa-home')
+            $table->enum('type', ['link', 'header', 'divider'])->default('link');
             $table->integer('sort_order')->default(0); // Orden de aparición
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
+            $table->softDeletes();
         });
 
         // --- TABLAS PIVOTE (Relaciones Muchos a Muchos) ---
@@ -72,11 +79,13 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::disableForeignKeyConstraints();
         Schema::dropIfExists('menu_role');
         Schema::dropIfExists('permission_role');
         Schema::dropIfExists('role_user');
         Schema::dropIfExists('menus');
         Schema::dropIfExists('permissions');
         Schema::dropIfExists('roles');
+        Schema::enableForeignKeyConstraints();
     }
 };
