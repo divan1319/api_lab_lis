@@ -13,15 +13,11 @@ class AuthService
     public function login(LoginDTO $loginDTO): User
     {
         if (! Auth::attempt($loginDTO->toArray())) {
-            throw ValidationException::withMessages([
-                'email' => ['Credenciales incorrectas.'],
-            ]);
+            throw ValidationException::withMessages(['Credenciales incorrectas.']);
         }
 
         /** @var User $user */
         $user = Auth::user();
-
-        request()->session()->regenerate();
 
         return $user;
     }
