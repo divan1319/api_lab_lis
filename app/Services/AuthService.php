@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\DTOs\Auth\LoginDTO;
+use App\Models\Menu;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -20,6 +21,46 @@ class AuthService
         /** @var User $user */
         $user = Auth::user();
 
+        request()->session()->regenerate();
+
         return $user;
+    }
+
+    /**
+     * Obtiene el usuario autenticado con sus roles, permisos y menús.
+     *
+     * @return array{user: User, permissions: list<string>, menus: list<array<string, mixed>>}
+     */
+    public function getAuthenticatedUserData(User $user): array
+    {
+        $user->load('roles.permissions', 'roles.menus');
+
+        $roleIds = $user->roles->pluck('id');
+
+        $permissions = $user->roles
+            ->flatMap(fn ($role) => $role->permissions)
+            ->where('is_active', true)
+            ->pluck('slug')
+            ->unique()
+            ->values()
+            ->all();
+
+        $menus = Menu::query()
+            ->whereHas('roles', fn ($query) => $query->whereIn('roles.id', $roleIds))
+            ->where('is_active', true)
+            ->whereNull('parent_id')
+            ->with(['children' => fn ($query) => $query
+                ->where('is_active', true)
+                ->whereHas('roles', fn ($q) => $q->whereIn('roles.id', $roleIds))
+                ->orderBy('sort_order'),
+            ])
+            ->orderBy('sort_order')
+            ->get();
+
+        return [
+            'user' => $user,
+            'permissions' => $permissions,
+            'menus' => $menus,
+        ];
     }
 }

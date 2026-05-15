@@ -18,8 +18,6 @@ class AuthController extends Controller
 
         $user = $this->authService->login($loginDTO);
 
-        $request->session()->regenerate();
-
         return response()->json([
             'message' => 'Inicio de sesión exitoso',
             'user' => $user,
@@ -40,6 +38,8 @@ class AuthController extends Controller
 
     public function user(Request $request): JsonResponse
     {
-        return response()->json($request->user());
+        $data = $this->authService->getAuthenticatedUserData($request->user());
+
+        return response()->json($data);
     }
 }
