@@ -20,8 +20,6 @@ class AuthService
         /** @var User $user */
         $user = Auth::user();
 
-        request()->session()->regenerate();
-
         return $user;
     }
 }
