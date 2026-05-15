@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable([
     'parent_id',
     'name',
+    'slug',
     'route',
     'icon',
     'type',

@@ -25,6 +25,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             //LaboratorySeeder::class,
             LaboratoryProSeeder::class,
+            PermissionsSeeder::class,
+            RolSeeder::class,
+            MenusSeeder::class
         ]);
 
     }
