@@ -1,13 +1,16 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogoTreeController;
 use App\Http\Controllers\ItemCatalogoController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/user', [AuthController::class, 'user']);
+});
 
 Route::prefix('catalogo')->group(function () {
     // CRUD Comercial
@@ -22,7 +25,6 @@ Route::prefix('catalogo')->group(function () {
         Route::post('/', [CatalogoTreeController::class, 'store']);
         Route::put('/{estructuraExamenId}', [CatalogoTreeController::class, 'update']);
     });
-
 
     // Eliminar nodo individual
     Route::delete('nodos/{id}', [CatalogoTreeController::class, 'deleteNode']);
