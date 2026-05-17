@@ -7,6 +7,8 @@ use App\Http\Requests\LoginRequest;
 use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -14,16 +16,29 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $loginDTO = LoginDTO::fromArray($request->validated());
+        try {
+            $loginDTO = LoginDTO::fromArray($request->validated());
 
-        $user = $this->authService->login($loginDTO);
+            Log::info('login', ['login' => $loginDTO]);
 
-        $request->session()->regenerate();
+            $user = $this->authService->login($loginDTO);
 
-        return response()->json([
-            'message' => 'Inicio de sesión exitoso',
-            'user' => $user,
-        ]);
+            $request->session()->regenerate();
+
+            return response()->json([
+                'message' => 'Inicio de sesión exitoso',
+                'user' => $user,
+            ]);
+        } catch (ValidationException $ex) {
+            return response()->json([
+                'message' => $ex->getMessage(),
+            ], 422);
+        } catch (\Throwable $th) {
+            Log::error($th->getMessage());
+            return response()->json([
+                'message' => 'Error al iniciar sesión',
+            ], 500);
+        }
     }
 
     public function logout(Request $request): JsonResponse
