@@ -8,6 +8,9 @@ services:
     restart: unless-stopped
     env_file: .env
     user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      # PsySH (Tinker) necesita un directorio escribible. Sin home real apuntamos a /tmp.
+      XDG_CONFIG_HOME: /tmp
     volumes:
       - .:/var/www               # Sincroniza TODO el código en tiempo real
       - ./storage:/var/www/storage
@@ -45,6 +48,8 @@ services:
     restart: always
     env_file: .env
     user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      XDG_CONFIG_HOME: /tmp
     volumes:
       - .:/var/www
       - ./storage:/var/www/storage
