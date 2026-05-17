@@ -55,8 +55,16 @@ class AuthController extends Controller
 
     public function user(Request $request): JsonResponse
     {
-        $data = $this->authService->getAuthenticatedUserData($request->user());
+        try {
+            $data = $this->authService->getAuthenticatedUserData($request->user());
 
-        return response()->json($data);
+            return response()->json($data);
+
+        } catch (\Throwable $th) {
+
+            return response()->json([
+                'message' => 'Error al obtener el usuario',
+            ], 500);
+        }
     }
 }
