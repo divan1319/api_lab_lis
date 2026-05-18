@@ -54,9 +54,9 @@ class AuthService
             ->get();
 
         return [
-            'user' => $user->withoutRelations(),
+            'user' => $user->withoutRelations()->toArray(),
             'permissions' => $permissions,
-            'menus' => $menus,
+            'menus' => $menus->toArray(),
         ];
     }
 }

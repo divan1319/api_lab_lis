@@ -7,6 +7,7 @@ use App\Http\Requests\LoginRequest;
 use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
@@ -35,6 +36,7 @@ class AuthController extends Controller
             ], 422);
         } catch (\Throwable $th) {
             Log::error($th->getMessage());
+
             return response()->json([
                 'message' => 'Error al iniciar sesión',
             ], 500);
@@ -56,9 +58,12 @@ class AuthController extends Controller
     public function user(Request $request): JsonResponse
     {
         try {
-            $data = $this->authService->getAuthenticatedUserData($request->user());
+            $userId = $request->user()->id;
+            $data = Cache::remember("user_data_{$userId}", 7200, function () use ($request) {
+                return $this->authService->getAuthenticatedUserData($request->user());
+            });
 
-            return response()->json($data);
+            return response()->json($data, 200);
 
         } catch (\Throwable $th) {
 
