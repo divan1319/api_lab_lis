@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasAudit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Table('items_catalogo')]
 #[Fillable([
@@ -20,6 +22,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class ItemCatalogo extends Model
 {
+    use HasAudit;
+
     protected $appends = ['examenes_ids'];
 
     protected function examenesIds(): Attribute
@@ -44,5 +48,14 @@ class ItemCatalogo extends Model
     public function estructuraExamen(): HasMany
     {
         return $this->hasMany(EstructuraExamen::class, 'examen_id', 'id');
+    }
+
+    /**
+     * Obtiene el historial de cambios de este registro,
+     * ordenado desde el más reciente al más antiguo.
+     */
+    public function audits(): MorphMany
+    {
+        return $this->morphMany(AuditLog::class, 'auditable')->latest();
     }
 }
