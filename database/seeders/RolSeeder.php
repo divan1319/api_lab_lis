@@ -20,9 +20,9 @@ class RolSeeder extends Seeder
                 'description' => 'Administrador del sistema',
             ],
             [
-                'name' => 'Cliente',
-                'slug' => 'cliente',
-                'description' => 'Cliente del sistema',
+                'name' => 'Paciente',
+                'slug' => 'paciente',
+                'description' => 'Paciente del sistema',
             ],
             [
                 'name' => 'Secretaria',
