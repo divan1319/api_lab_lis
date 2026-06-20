@@ -16,7 +16,6 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 ])]
 class PerfilContenido extends Pivot
 {
-    use HasAudit;
     
     public function perfil(): BelongsTo
     {
@@ -28,12 +27,4 @@ class PerfilContenido extends Pivot
         return $this->belongsTo(ItemCatalogo::class, 'examen_id', 'id');
     }
 
-    /**
-     * Obtiene el historial de cambios de este registro,
-     * ordenado desde el más reciente al más antiguo.
-     */
-    public function audits(): MorphMany
-    {
-        return $this->morphMany(AuditLog::class, 'auditable')->latest();
-    }
 }
