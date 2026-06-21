@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\EstructuraExamen;
 use App\Models\ItemCatalogo;
+use App\Models\Orden;
 use App\Models\ParametroConfig;
 use App\Models\PerfilContenido;
 use App\Models\User;
@@ -33,7 +34,8 @@ class AuditServiceProvider extends ServiceProvider
             'user'              => User::class,
             'estructura-examen' => EstructuraExamen::class,
             'item-catalogo'     => ItemCatalogo::class,
-            'parametro-config'  => ParametroConfig::class
+            'parametro-config'  => ParametroConfig::class,
+            'orden'             => Orden::class,
         ]);
     }
 }

@@ -84,4 +84,14 @@ class User extends Authenticatable
     {
         return $this->hasOne(Paciente::class, 'user_id', 'id');
     }
+
+    public function tecnicos(): HasMany
+    {
+        return $this->hasMany(Orden::class, 'tecnico_id', 'id');
+    }
+
+    public function recepcionistas(): HasMany
+    {
+        return $this->hasMany(Orden::class, 'recepcionista_id', 'id');
+    }
 }
