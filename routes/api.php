@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogoTreeController;
 use App\Http\Controllers\ItemCatalogoController;
+use App\Http\Controllers\OrdenController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\SecretariaController;
 use Illuminate\Support\Facades\Route;
@@ -35,4 +36,5 @@ Route::prefix('catalogo')->group(function () {
 Route::middleware('auth:sanctum')->group(function(){
     Route::apiResource('pacientes', PacienteController::class);
     Route::apiResource('secretarias', SecretariaController::class);
+    Route::apiResource('orden', OrdenController::class);
 });

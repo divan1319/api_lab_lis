@@ -14,6 +14,7 @@ class ItemCatalogoService
             ->when($params['tipo'], function ($query) use ($params) {
                 return $query->where('tipo', $params['tipo']);
             })
+            ->where('activo', true)
             ->withCount('examenes')
             ->orderBy('id', 'desc');
 
@@ -58,8 +59,8 @@ class ItemCatalogoService
         }
 
         $examenes = ItemCatalogo::query()
-            ->where('activo', true)
             ->whereIn('id', $ids)
+            ->where('activo', true)
             ->get();
         $examenes = $examenes->map(function($examen){
             return [

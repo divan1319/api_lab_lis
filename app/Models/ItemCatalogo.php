@@ -24,6 +24,10 @@ class ItemCatalogo extends Model
 {
     use HasAudit;
 
+    protected $casts = [
+        'activo' => 'boolean',
+    ];
+
     protected $appends = ['examenes_ids'];
 
     protected function examenesIds(): Attribute
@@ -48,6 +52,11 @@ class ItemCatalogo extends Model
     public function estructuraExamen(): HasMany
     {
         return $this->hasMany(EstructuraExamen::class, 'examen_id', 'id');
+    }
+
+    public function ordenDetalles(): HasMany
+    {
+        return $this->hasMany(OrdenDetalle::class, 'item_id', 'id');
     }
 
     /**
