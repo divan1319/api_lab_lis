@@ -21,6 +21,13 @@ class ItemCatalogoController extends Controller
             $tipo = $request->query('tipo');
             $paginado = $request->boolean('paginado', false);
             $perPage = $request->query('per_page', 10);
+            $llave = $request->query('key',null);
+            $ids = $request->query('ids',null);
+
+            if($llave === 'search' && $ids !== null){
+                $items = $this->itemCatalogoService->getByIds(explode(',', $ids), $tipo);
+                return response()->json($items, 200);
+            }
 
             $items = $this->itemCatalogoService->get([
                 'tipo' => $tipo,

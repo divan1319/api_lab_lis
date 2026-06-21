@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ItemCatalogo;
+use App\Models\PerfilContenido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -21,6 +22,56 @@ class ItemCatalogoService
         }
 
         return $items->get();
+    }
+
+    public function getByIds(array $ids, string $tipo){
+        if($tipo === 'perfil'){
+            //obtener los examenes de esos perfiles
+            $examenes = PerfilContenido::query()
+            ->with(['examen','perfil'])
+            ->whereIn('perfil_id', $ids)
+            ->whereHas('examen', function ($query) {
+                $query->where('activo', true);
+            })
+            ->get();
+            //agrupar por perfil_id
+            $examenes = $examenes->groupBy('perfil_id')->map(function($item){
+                return [
+                    'id' => $item->first()->perfil_id,
+                    'nombre' => $item->first()->perfil->nombre,
+                    'precio' => $item->first()->perfil->precio,
+                    'codigo_interno' => $item->first()->perfil->codigo_interno,
+                    'examenes' => $item->map(function($examen){
+                        return [
+                            'id' => $examen->examen->id,
+                            'nombre' => $examen->examen->nombre,
+                            'precio' => $examen->examen->precio,
+                            'codigo_interno' => $examen->examen->codigo_interno,
+                        ];
+                    })
+                ];
+            })
+            ->values()
+            ->toArray();
+
+            return $examenes;
+        }
+
+        $examenes = ItemCatalogo::query()
+            ->where('activo', true)
+            ->whereIn('id', $ids)
+            ->get();
+        $examenes = $examenes->map(function($examen){
+            return [
+                'id' => $examen->id,
+                'nombre' => $examen->nombre,
+                'precio' => $examen->precio,
+                'codigo_interno' => $examen->codigo_interno,
+            ];
+        })
+        ->values()
+        ->toArray();
+        return $examenes;
     }
 
     public function store(array $data)
