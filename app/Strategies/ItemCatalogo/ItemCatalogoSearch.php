@@ -11,9 +11,11 @@ class ItemCatalogoSearch implements ItemCatalogoStrategy
 
     public function apply(array $data)
     {
+        $ids = explode(',', $data['ids']);
+        
         return match($data['tipo']){
-            'perfil' => $this->resolveByPerfil($data['ids']),
-            'examen' => $this->resolveByExamen($data['ids']),
+            'perfil' => $this->resolveByPerfil($ids),
+            'examen' => $this->resolveByExamen($ids),
             default => []
         };
     }
