@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Factories\ItemCatalogoFactory;
 use App\Models\ItemCatalogo;
 use App\Services\ItemCatalogoService;
 use Illuminate\Http\Request;
@@ -18,23 +19,22 @@ class ItemCatalogoController extends Controller
     public function index(Request $request)
     {
         try {
-            $tipo = $request->query('tipo');
+            $tipo = $request->query('tipo',null);
             $paginado = $request->boolean('paginado', false);
             $perPage = $request->query('per_page', 10);
             $llave = $request->query('key',null);
             $ids = $request->query('ids',null);
+            $maintenance = $request->boolean('maintenance', false);
 
-            if($llave === 'search' && $ids !== null){
-                $items = $this->itemCatalogoService->getByIds(explode(',', $ids), $tipo);
-                return response()->json($items, 200);
-            }
+            $strategy = ItemCatalogoFactory::make(key: $llave);
 
-            $items = $this->itemCatalogoService->get([
+            $items = $strategy->apply(data:[
                 'tipo' => $tipo,
                 'paginado' => $paginado,
-                'perPage' => $perPage
+                'perPage' => $perPage,
+                'ids' => $ids,
+                'maintenance' => $maintenance
             ]);
-
 
             return response()->json($items, 200);
         } catch (\Throwable $th) {
