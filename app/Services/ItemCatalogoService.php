@@ -14,7 +14,6 @@ class ItemCatalogoService
             ->when($params['tipo'], function ($query) use ($params) {
                 return $query->where('tipo', $params['tipo']);
             })
-            //si maintenance trae todos sin importar el estado de lo contrario solo los activos
             ->when(!$params['maintenance'], function ($query) {
                 return $query->where('activo', true);
             })
