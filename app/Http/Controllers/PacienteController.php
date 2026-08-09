@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Factories\PacienteFactory;
 use App\Http\Resources\Pacientes\ObtenerPacienteBusquedaResource;
 use App\Services\PacienteService;
 use Illuminate\Http\Request;
@@ -18,20 +19,14 @@ class PacienteController extends Controller
         try {
             $paginado = $request->boolean('paginado', false);
             $perPage = $request->query('per_page', 10);
-            $tipo = $request->query('tipo', null);
+            $key = $request->query('key', null);
 
-            $pacientes = $this->pacienteService->get([
+            $strategy = PacienteFactory::make(key:$key);
+
+            $pacientes = $strategy->apply([
                 'paginado' => $paginado,
                 'perPage' => $perPage,
             ]);
-
-            if($paginado){
-                return response()->json($pacientes,200);
-            }
-
-            if(!$paginado && $tipo === 'search'){
-                return response()->json(ObtenerPacienteBusquedaResource::collection($pacientes),200);
-            }
 
             return response()->json($pacientes, 200);
         } catch (\Throwable $th) {

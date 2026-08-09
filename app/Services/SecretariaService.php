@@ -15,7 +15,8 @@ class SecretariaService{
             ->whereHas('roles', function($query){
                 $query->where('slug', 'secretaria');
             })
-            ->orderBy('id', 'desc');
+            ->orderBy('id', 'desc')
+            ->limit($params['limit'] ?? 5);
 
         if($params['paginado']){
             return $secretaria->paginate($params['perPage']);
