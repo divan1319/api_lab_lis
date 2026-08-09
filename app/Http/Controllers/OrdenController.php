@@ -15,6 +15,7 @@ class OrdenController extends Controller
     public function store(Request $request){
         try {
             $orden = DB::transaction(function() use ($request){
+                
             $data = [
                 'paciente_id' => $request->paciente_id,
                 'recepcionista_id' => $request->recepcionista_id,
@@ -24,7 +25,7 @@ class OrdenController extends Controller
             $ordenCreated = Orden::create($data);
 
             foreach ($request->items as $item) {
-                $item_catalogo = ItemCatalogo::find($item);
+                $item_catalogo = ItemCatalogo::find($item['id']);
                 OrdenDetalle::create([
                     'orden_id' => $ordenCreated->id,
                     'item_id' => $item_catalogo->id,
