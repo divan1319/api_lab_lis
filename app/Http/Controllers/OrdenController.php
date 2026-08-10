@@ -5,12 +5,29 @@ namespace App\Http\Controllers;
 use App\Models\ItemCatalogo;
 use App\Models\Orden;
 use App\Models\OrdenDetalle;
+use App\Services\OrdenService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class OrdenController extends Controller
 {
-    public function __construct() {}
+    public function __construct(
+        private readonly OrdenService $ordenService
+    ) {}
+
+    public function index(Request $request)
+    {
+        try {
+            $perPage = $request?->query('per_page', 5);
+            $ordenes = $this->ordenService->get(params:[
+                'perPage' => $perPage
+            ]);
+
+            return response()->json($ordenes, 200);
+        } catch (\Throwable $th) {
+            return response()->json($th->getMessage(), 500);
+        }
+    }
 
     public function store(Request $request)
     {
@@ -54,7 +71,7 @@ class OrdenController extends Controller
                 return $ordenCreated;
             });
 
-            return response()->json($orden, 200);
+            return response()->json($orden, 201);
         } catch (\Throwable $th) {
             return response()->json($th->getMessage(), 500);
         }
