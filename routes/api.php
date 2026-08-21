@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Accesos\MenuController;
+use App\Http\Controllers\Accesos\PermissionController;
+use App\Http\Controllers\Accesos\RoleController;
+use App\Http\Controllers\Accesos\UserRoleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogoTreeController;
 use App\Http\Controllers\ItemCatalogoController;
@@ -33,8 +37,16 @@ Route::prefix('catalogo')->group(function () {
     Route::delete('nodos/{id}', [CatalogoTreeController::class, 'deleteNode']);
 });
 
-Route::middleware('auth:sanctum')->group(function(){
+Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('pacientes', PacienteController::class);
     Route::apiResource('secretarias', SecretariaController::class);
     Route::apiResource('orden', OrdenController::class);
+
+    Route::prefix('accesos')->group(function () {
+        Route::apiResource('roles', RoleController::class);
+        Route::apiResource('permisos', PermissionController::class);
+        Route::apiResource('menus', MenuController::class);
+        Route::get('usuarios', [UserRoleController::class, 'index']);
+        Route::put('usuarios/{user}/roles', [UserRoleController::class, 'update']);
+    });
 });

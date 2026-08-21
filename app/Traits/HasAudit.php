@@ -38,6 +38,15 @@ trait HasAudit
      */
     protected function recordAudit(string $event): void
     {
+        $userId = Auth::guard('sanctum')->id() ?? Auth::id();
+        if ($userId === null) {
+            if ($this instanceof \App\Models\User && $this->id) {
+                $userId = $this->id;
+            } else {
+                return;
+            }
+        }
+
         $ignoredAttributes = $this->getIgnoredAuditAttributes();
 
         $oldValues = null;
@@ -62,7 +71,7 @@ trait HasAudit
         }
 
         AuditLog::create([
-            'user_id' => Auth::guard('sanctum')->id(),
+            'user_id' => $userId,
             
             // getMorphClass() en lugar de get_class() permite desacoplar el namespace de la DB
             'auditable_type' => $this->getMorphClass(), 

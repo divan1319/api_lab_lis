@@ -1,0 +1,146 @@
+<?php
+
+namespace Tests\Feature\Accesos;
+
+use App\Models\Menu;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class MenuTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->user = User::factory()->create();
+        Sanctum::actingAs($this->user);
+    }
+
+    public function test_can_list_menus_as_tree(): void
+    {
+        $parent = Menu::create([
+            'name' => 'Configuración',
+            'slug' => 'configuracion',
+            'type' => 'dropdown',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        Menu::create([
+            'parent_id' => $parent->id,
+            'name' => 'Accesos',
+            'slug' => 'accesos',
+            'route' => '/dashboard/accesos',
+            'type' => 'link',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $response = $this->getJson('/api/accesos/menus?tree=true');
+
+        $response->assertStatus(200)
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.slug', 'configuracion')
+            ->assertJsonPath('0.children.0.slug', 'accesos');
+    }
+
+    public function test_can_list_menus_paginated(): void
+    {
+        Menu::create(['name' => 'Dashboard', 'slug' => 'dashboard', 'type' => 'link']);
+        Menu::create(['name' => 'Pacientes', 'slug' => 'pacientes', 'type' => 'link']);
+
+        $response = $this->getJson('/api/accesos/menus?paginado=true&per_page=10');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'current_page',
+                'data' => [
+                    '*' => ['id', 'name', 'slug', 'type', 'is_active', 'roles_count']
+                ],
+                'total'
+            ]);
+    }
+
+    public function test_can_create_menu(): void
+    {
+        $payload = [
+            'name' => 'Exámenes',
+            'slug' => 'examenes',
+            'route' => '/dashboard/examenes',
+            'icon' => 'i-heroicons-clipboard-document-list',
+            'type' => 'link',
+            'sort_order' => 2,
+            'is_active' => true,
+        ];
+
+        $response = $this->postJson('/api/accesos/menus', $payload);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('slug', 'examenes')
+            ->assertJsonPath('type', 'link');
+
+        $this->assertDatabaseHas('menus', ['slug' => 'examenes', 'route' => '/dashboard/examenes']);
+    }
+
+    public function test_can_create_child_menu(): void
+    {
+        $parent = Menu::create(['name' => 'Catálogos', 'slug' => 'catalogos', 'type' => 'dropdown']);
+
+        $payload = [
+            'parent_id' => $parent->id,
+            'name' => 'Perfiles',
+            'slug' => 'perfiles',
+            'route' => '/dashboard/perfiles',
+            'type' => 'link',
+        ];
+
+        $response = $this->postJson('/api/accesos/menus', $payload);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('parent_id', $parent->id);
+
+        $this->assertDatabaseHas('menus', ['slug' => 'perfiles', 'parent_id' => $parent->id]);
+    }
+
+    public function test_create_menu_validates_type_enum(): void
+    {
+        $response = $this->postJson('/api/accesos/menus', [
+            'name' => 'Test',
+            'slug' => 'test',
+            'type' => 'invalid_type',
+        ]);
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['type']);
+    }
+
+    public function test_can_update_menu(): void
+    {
+        $menu = Menu::create(['name' => 'Órdenes', 'slug' => 'ordenes', 'type' => 'link']);
+
+        $response = $this->putJson("/api/accesos/menus/{$menu->id}", [
+            'name' => 'Órdenes de Trabajo',
+            'slug' => 'ordenes',
+            'route' => '/dashboard/ordenes',
+        ]);
+
+        $response->assertStatus(200)->assertJsonPath('name', 'Órdenes de Trabajo');
+        $this->assertDatabaseHas('menus', ['id' => $menu->id, 'name' => 'Órdenes de Trabajo']);
+    }
+
+    public function test_can_soft_delete_menu(): void
+    {
+        $menu = Menu::create(['name' => 'Menu Borrar', 'slug' => 'menu-borrar', 'type' => 'link']);
+
+        $response = $this->deleteJson("/api/accesos/menus/{$menu->id}");
+
+        $response->assertStatus(200);
+        $this->assertSoftDeleted('menus', ['id' => $menu->id]);
+    }
+}
