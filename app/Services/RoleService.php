@@ -22,7 +22,6 @@ class RoleService
                 $q->where('is_active', filter_var($params['is_active'], FILTER_VALIDATE_BOOLEAN));
             })
             ->withCount(['permissions', 'menus', 'users'])
-            ->with(['permissions:id,name,slug,group', 'menus:id,name,slug,route'])
             ->orderBy('id', 'desc');
 
         if (!empty($params['paginado'])) {
