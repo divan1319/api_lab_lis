@@ -2,36 +2,80 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\Secretarias\ObtenerSecretariaBusquedaResource;
-use App\Services\SecretariaService;
+use App\Factories\SecretariaFactory;
+use App\Http\Requests\StoreSecretariaRequest;
+use App\Http\Requests\UpdateSecretariaRequest;
+use App\Models\User;
+use App\Services\UserByRoleService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SecretariaController extends Controller
 {
     public function __construct(
-        private readonly SecretariaService $secretariaService
-    ){}
+        private readonly UserByRoleService $userByRoleService
+    ) {}
 
-    public function index(Request $request){
+    public function index(Request $request): JsonResponse
+    {
         try {
             $paginado = $request->boolean('paginado', false);
             $perPage = $request->query('per_page', 10);
-            $tipo = $request->query('tipo', null);
+            $key = $request->query('key', null);
 
-            $secretaria = $this->secretariaService->get([
+            $strategy = SecretariaFactory::make(key: $key);
+
+            $secretarias = $strategy->apply([
                 'paginado' => $paginado,
-                'perPage' => $perPage
+                'perPage' => $perPage,
             ]);
 
-            if($paginado){
-                return response()->json($secretaria,200);
-            }
+            return response()->json($secretarias, 200);
+        } catch (\Throwable $th) {
+            return response()->json($th->getMessage(), 500);
+        }
+    }
 
-            if(!$paginado && $tipo === 'search'){
-                return response()->json(ObtenerSecretariaBusquedaResource::collection($secretaria),200);
-            }
+    public function store(StoreSecretariaRequest $request): JsonResponse
+    {
+        try {
+            $secretaria = $this->userByRoleService->store([
+                ...$request->validated(),
+                'roleSlug' => 'secretaria',
+            ]);
 
-            return response()->json($secretaria, 200);
+            return response()->json($secretaria, 201);
+        } catch (\Throwable $th) {
+            return response()->json($th->getMessage(), 500);
+        }
+    }
+
+    public function show(User $secretaria): JsonResponse
+    {
+        try {
+            return response()->json($secretaria->load('roles'), 200);
+        } catch (\Throwable $th) {
+            return response()->json($th->getMessage(), 500);
+        }
+    }
+
+    public function update(UpdateSecretariaRequest $request, User $secretaria): JsonResponse
+    {
+        try {
+            $updated = $this->userByRoleService->update($secretaria, $request->validated());
+
+            return response()->json($updated, 200);
+        } catch (\Throwable $th) {
+            return response()->json($th->getMessage(), 500);
+        }
+    }
+
+    public function destroy(User $secretaria): JsonResponse
+    {
+        try {
+            $this->userByRoleService->destroy($secretaria);
+
+            return response()->json(null, 204);
         } catch (\Throwable $th) {
             return response()->json($th->getMessage(), 500);
         }

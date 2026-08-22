@@ -10,6 +10,7 @@ use App\Http\Controllers\ItemCatalogoController;
 use App\Http\Controllers\OrdenController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\SecretariaController;
+use App\Http\Controllers\TecnicoController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -40,6 +41,7 @@ Route::prefix('catalogo')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('pacientes', PacienteController::class);
     Route::apiResource('secretarias', SecretariaController::class);
+    Route::apiResource('tecnicos', TecnicoController::class);
     Route::apiResource('orden', OrdenController::class);
 
     Route::prefix('accesos')->group(function () {
