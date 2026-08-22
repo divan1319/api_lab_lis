@@ -22,12 +22,14 @@ class TecnicoController extends Controller
             $paginado = $request->boolean('paginado', false);
             $perPage = $request->query('per_page', 10);
             $key = $request->query('key', null);
+            $search = $request->query('search', null);
 
             $strategy = TecnicoFactory::make(key: $key);
 
             $tecnicos = $strategy->apply([
                 'paginado' => $paginado,
                 'perPage' => $perPage,
+                'search' => $search,
             ]);
 
             return response()->json($tecnicos, 200);

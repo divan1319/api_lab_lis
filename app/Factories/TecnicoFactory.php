@@ -8,7 +8,7 @@ use App\Strategies\Tecnico\TecnicoTable;
 
 class TecnicoFactory
 {
-    public static function make(string $key): TecnicoStrategy
+    public static function make(?string $key): TecnicoStrategy
     {
         return match ($key) {
             'table' => app(TecnicoTable::class),

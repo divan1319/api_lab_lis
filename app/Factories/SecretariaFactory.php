@@ -8,7 +8,7 @@ use App\Strategies\Secretaria\SecretariaTable;
 
 class SecretariaFactory
 {
-    public static function make(string $key): SecretariaStrategy
+    public static function make(?string $key): SecretariaStrategy
     {
         return match ($key) {
             'table' => app(SecretariaTable::class),

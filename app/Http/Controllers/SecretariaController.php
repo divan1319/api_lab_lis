@@ -22,12 +22,14 @@ class SecretariaController extends Controller
             $paginado = $request->boolean('paginado', false);
             $perPage = $request->query('per_page', 10);
             $key = $request->query('key', null);
+            $search = $request->query('search', null);
 
             $strategy = SecretariaFactory::make(key: $key);
 
             $secretarias = $strategy->apply([
                 'paginado' => $paginado,
                 'perPage' => $perPage,
+                'search' => $search,
             ]);
 
             return response()->json($secretarias, 200);
