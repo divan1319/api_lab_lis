@@ -24,8 +24,9 @@ class RoleService
             ->withCount(['permissions', 'menus', 'users'])
             ->orderBy('id', 'desc');
 
-        if (!empty($params['paginado'])) {
+        if (! empty($params['paginado'])) {
             $perPage = $params['per_page'] ?? 10;
+
             return $query->paginate($perPage);
         }
 
@@ -84,6 +85,7 @@ class RoleService
     public function delete(Role $role): bool
     {
         $this->invalidateAffectedUsersCache($role);
+
         return (bool) $role->delete();
     }
 

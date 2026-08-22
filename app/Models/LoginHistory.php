@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'email_attempted',
     'event',
     'ip_address',
-    'user_agent'
+    'user_agent',
 ])]
 class LoginHistory extends Model
 {

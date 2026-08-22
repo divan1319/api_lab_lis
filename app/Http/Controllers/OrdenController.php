@@ -19,8 +19,8 @@ class OrdenController extends Controller
     {
         try {
             $perPage = $request?->query('per_page', 5);
-            $ordenes = $this->ordenService->get(params:[
-                'perPage' => $perPage
+            $ordenes = $this->ordenService->get(params: [
+                'perPage' => $perPage,
             ]);
 
             return response()->json($ordenes, 200);
@@ -37,7 +37,7 @@ class OrdenController extends Controller
                 $data = [
                     'paciente_id' => $request->paciente_id,
                     'recepcionista_id' => $request->recepcionista_id,
-                    'codigo_orden' => 'ORD-' . strtoupper(bin2hex(random_bytes(8))),
+                    'codigo_orden' => 'ORD-'.strtoupper(bin2hex(random_bytes(8))),
                     'total_neto' => $request->total,
                 ];
                 $ordenCreated = Orden::create($data);
@@ -52,7 +52,7 @@ class OrdenController extends Controller
                     $itemCatalogo = $itemsCatalogo->get($item['id']);
 
                     // valida que el item exista, si no puede fallar silenciosamente
-                    if (!$itemCatalogo) {
+                    if (! $itemCatalogo) {
                         throw new \Exception("Item de catálogo no encontrado: {$item['id']}");
                     }
 

@@ -28,13 +28,15 @@ class PermissionService
             ->orderBy('group')
             ->orderBy('name');
 
-        if (!empty($params['grouped'])) {
+        if (! empty($params['grouped'])) {
             $permissions = $query->get();
+
             return $permissions->groupBy(fn ($item) => $item->group ?: 'General');
         }
 
-        if (!empty($params['paginado'])) {
+        if (! empty($params['paginado'])) {
             $perPage = $params['per_page'] ?? 15;
+
             return $query->paginate($perPage);
         }
 
@@ -70,6 +72,7 @@ class PermissionService
     public function delete(Permission $permission): bool
     {
         $this->invalidateAffectedUsersCache($permission);
+
         return (bool) $permission->delete();
     }
 

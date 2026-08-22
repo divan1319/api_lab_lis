@@ -37,6 +37,7 @@ class UserRoleController extends Controller
             return response()->json($query->get(), 200);
         } catch (\Throwable $th) {
             Log::error('Error listing users with roles', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al obtener usuarios con roles',
                 'error' => $th->getMessage(),
@@ -58,6 +59,7 @@ class UserRoleController extends Controller
             ], 200);
         } catch (\Throwable $th) {
             Log::error('Error assigning roles to user', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al asignar roles al usuario',
                 'error' => $th->getMessage(),

@@ -32,6 +32,7 @@ class PermissionController extends Controller
             return response()->json($permissions, 200);
         } catch (\Throwable $th) {
             Log::error('Error listing permissions', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al obtener los permisos',
                 'error' => $th->getMessage(),
@@ -43,9 +44,11 @@ class PermissionController extends Controller
     {
         try {
             $permission = $this->permissionService->store($request->validated());
+
             return response()->json($permission, 201);
         } catch (\Throwable $th) {
             Log::error('Error creating permission', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al crear el permiso',
                 'error' => $th->getMessage(),
@@ -57,6 +60,7 @@ class PermissionController extends Controller
     {
         try {
             $permission = Permission::withCount('roles')->findOrFail($id);
+
             return response()->json($permission, 200);
         } catch (\Throwable $th) {
             return response()->json([
@@ -70,9 +74,11 @@ class PermissionController extends Controller
     {
         try {
             $updated = $this->permissionService->update($permiso, $request->validated());
+
             return response()->json($updated, 200);
         } catch (\Throwable $th) {
             Log::error('Error updating permission', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al actualizar el permiso',
                 'error' => $th->getMessage(),
@@ -84,11 +90,13 @@ class PermissionController extends Controller
     {
         try {
             $this->permissionService->delete($permiso);
+
             return response()->json([
                 'message' => 'Permiso eliminado exitosamente',
             ], 200);
         } catch (\Throwable $th) {
             Log::error('Error deleting permission', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al eliminar el permiso',
                 'error' => $th->getMessage(),

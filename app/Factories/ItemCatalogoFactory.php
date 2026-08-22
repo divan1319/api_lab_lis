@@ -3,9 +3,9 @@
 namespace App\Factories;
 
 use App\Strategies\ItemCatalogo\ItemCatalogoAll;
+use App\Strategies\ItemCatalogo\ItemCatalogoSearch;
 use App\Strategies\ItemCatalogo\ItemCatalogoStrategy;
 use App\Strategies\ItemCatalogo\ItemCatalogoTable;
-use App\Strategies\ItemCatalogo\ItemCatalogoSearch;
 
 class ItemCatalogoFactory
 {

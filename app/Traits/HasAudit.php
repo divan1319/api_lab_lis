@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Traits;
 
 use App\Models\AuditLog;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 
 /**
  * @mixin Model
+ *
  * @method static void created(\Closure $callback)
  * @method static void updated(\Closure $callback)
  * @method static void deleted(\Closure $callback)
@@ -40,7 +42,7 @@ trait HasAudit
     {
         $userId = Auth::guard('sanctum')->id() ?? Auth::id();
         if ($userId === null) {
-            if ($this instanceof \App\Models\User && $this->id) {
+            if ($this instanceof User && $this->id) {
                 $userId = $this->id;
             } else {
                 return;
@@ -55,15 +57,15 @@ trait HasAudit
         if ($event === 'updated') {
             // getChanges() de Laravel ya trae solo lo que se modificó
             $newValues = Arr::except($this->getChanges(), $ignoredAttributes);
-            
+
             // Early return: si la modificación solo afectó columnas ignoradas, abortamos
             if (empty($newValues)) {
                 return;
             }
-            
+
             // Extraemos los valores originales solo de las llaves que efectivamente cambiaron
             $oldValues = Arr::only($this->getOriginal(), array_keys($newValues));
-            
+
         } elseif ($event === 'created') {
             $newValues = Arr::except($this->getAttributes(), $ignoredAttributes);
         } elseif ($event === 'deleted') {
@@ -72,15 +74,15 @@ trait HasAudit
 
         AuditLog::create([
             'user_id' => $userId,
-            
+
             // getMorphClass() en lugar de get_class() permite desacoplar el namespace de la DB
-            'auditable_type' => $this->getMorphClass(), 
+            'auditable_type' => $this->getMorphClass(),
             'auditable_id' => $this->getKey(),
-            
+
             'event' => $event,
             'old_values' => $oldValues,
             'new_values' => $newValues,
-            
+
             // Operador Nullsafe (?->) esencial si el modelo se modifica desde un Job o la CLI
             'ip_address' => request()?->ip(),
             'user_agent' => request()?->userAgent(),
@@ -97,7 +99,7 @@ trait HasAudit
             'updated_at',
             'deleted_at',
             'password',
-            'remember_token'
+            'remember_token',
         ];
     }
 }

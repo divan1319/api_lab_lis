@@ -7,7 +7,6 @@ use App\Models\ItemCatalogo;
 use App\Models\Orden;
 use App\Models\OrdenDetalle;
 use App\Models\ParametroConfig;
-use App\Models\PerfilContenido;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -32,12 +31,12 @@ class AuditServiceProvider extends ServiceProvider
          * Permite usar nombres cortos en las relaciones polimorficas.
          */
         Relation::enforceMorphMap([
-            'user'              => User::class,
+            'user' => User::class,
             'estructura-examen' => EstructuraExamen::class,
-            'item-catalogo'     => ItemCatalogo::class,
-            'parametro-config'  => ParametroConfig::class,
-            'orden'             => Orden::class,
-            'orden-detalle'     => OrdenDetalle::class,
+            'item-catalogo' => ItemCatalogo::class,
+            'parametro-config' => ParametroConfig::class,
+            'orden' => Orden::class,
+            'orden-detalle' => OrdenDetalle::class,
         ]);
     }
 }

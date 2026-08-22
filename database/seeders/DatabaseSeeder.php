@@ -23,11 +23,11 @@ class DatabaseSeeder extends Seeder
         ]);*/
 
         $this->call([
-            //LaboratorySeeder::class,
+            // LaboratorySeeder::class,
             LaboratoryProSeeder::class,
             PermissionsSeeder::class,
             RolSeeder::class,
-            MenusSeeder::class
+            MenusSeeder::class,
         ]);
 
     }

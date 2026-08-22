@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -69,7 +68,7 @@ class MenusSeeder extends Seeder
                 'icon' => 'i-lucide-key',
                 'type' => 'dropdown',
                 'sort_order' => 7,
-            ]
+            ],
         ];
 
         DB::table('menus')->insert($data);

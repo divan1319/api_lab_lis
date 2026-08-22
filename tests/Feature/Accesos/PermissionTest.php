@@ -34,9 +34,9 @@ class PermissionTest extends TestCase
             ->assertJsonStructure([
                 'current_page',
                 'data' => [
-                    '*' => ['id', 'name', 'slug', 'group', 'is_active', 'roles_count']
+                    '*' => ['id', 'name', 'slug', 'group', 'is_active', 'roles_count'],
                 ],
-                'total'
+                'total',
             ]);
     }
 

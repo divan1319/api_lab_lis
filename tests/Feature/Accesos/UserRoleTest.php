@@ -34,9 +34,9 @@ class UserRoleTest extends TestCase
             ->assertJsonStructure([
                 'current_page',
                 'data' => [
-                    '*' => ['id', 'name', 'email', 'roles']
+                    '*' => ['id', 'name', 'email', 'roles'],
                 ],
-                'total'
+                'total',
             ]);
     }
 

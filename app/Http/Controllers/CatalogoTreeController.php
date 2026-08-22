@@ -14,7 +14,6 @@ class CatalogoTreeController extends Controller
 {
     public function __construct(private readonly CatalogoTreeService $catalogoTreeService) {}
 
-
     public function show(Request $request, $id)
     {
         try {
@@ -64,7 +63,6 @@ class CatalogoTreeController extends Controller
         try {
             $data = $request->validated();
 
-
             $node = $this->catalogoTreeService->update(
                 estructuraExamenId: $estructuraExamenId,
                 data: $data
@@ -78,6 +76,7 @@ class CatalogoTreeController extends Controller
             ], 500);
         }
     }
+
     /**
      * Elimina un nodo (la cascada en BD borra el resto).
      */

@@ -2,6 +2,7 @@
 
 namespace App\Strategies\Paciente;
 
-interface PacienteStrategy {
+interface PacienteStrategy
+{
     public function apply(array $data);
 }

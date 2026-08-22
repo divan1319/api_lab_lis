@@ -32,6 +32,7 @@ class MenuController extends Controller
             return response()->json($menus, 200);
         } catch (\Throwable $th) {
             Log::error('Error listing menus', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al obtener los menús',
                 'error' => $th->getMessage(),
@@ -43,9 +44,11 @@ class MenuController extends Controller
     {
         try {
             $menu = $this->menuService->store($request->validated());
+
             return response()->json($menu, 201);
         } catch (\Throwable $th) {
             Log::error('Error creating menu', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al crear el menú',
                 'error' => $th->getMessage(),
@@ -57,6 +60,7 @@ class MenuController extends Controller
     {
         try {
             $menu = Menu::with(['parent', 'children'])->withCount('roles')->findOrFail($id);
+
             return response()->json($menu, 200);
         } catch (\Throwable $th) {
             return response()->json([
@@ -70,9 +74,11 @@ class MenuController extends Controller
     {
         try {
             $updated = $this->menuService->update($menu, $request->validated());
+
             return response()->json($updated, 200);
         } catch (\Throwable $th) {
             Log::error('Error updating menu', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al actualizar el menú',
                 'error' => $th->getMessage(),
@@ -84,11 +90,13 @@ class MenuController extends Controller
     {
         try {
             $this->menuService->delete($menu);
+
             return response()->json([
                 'message' => 'Menú eliminado exitosamente',
             ], 200);
         } catch (\Throwable $th) {
             Log::error('Error deleting menu', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al eliminar el menú',
                 'error' => $th->getMessage(),

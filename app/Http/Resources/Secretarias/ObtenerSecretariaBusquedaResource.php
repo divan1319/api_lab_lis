@@ -16,7 +16,7 @@ class ObtenerSecretariaBusquedaResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'nombre_completo' => $this->name
+            'nombre_completo' => $this->name,
         ];
     }
 }

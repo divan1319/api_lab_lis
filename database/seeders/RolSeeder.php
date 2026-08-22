@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +32,7 @@ class RolSeeder extends Seeder
                 'name' => 'Tecnico Laboratorio',
                 'slug' => 'tecnico',
                 'description' => 'Tecnico Laboratorio del sistema',
-            ]
+            ],
         ];
 
         DB::table('roles')->insert($data);

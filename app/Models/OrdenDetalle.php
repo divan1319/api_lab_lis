@@ -29,7 +29,7 @@ class OrdenDetalle extends Model
         return $this->belongsTo(ItemCatalogo::class, 'item_id', 'id');
     }
 
-        /**
+    /**
      * Obtiene el historial de cambios de este registro,
      * ordenado desde el más reciente al más antiguo.
      */

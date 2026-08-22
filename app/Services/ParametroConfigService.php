@@ -15,6 +15,7 @@ class ParametroConfigService
     {
         $parametroConfig = ParametroConfig::findOrFail($parametroConfigId);
         $parametroConfig->update($data);
+
         return $parametroConfig;
     }
 }

@@ -6,7 +6,6 @@ use App\Models\Menu;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -19,11 +18,10 @@ class UserSeeder extends Seeder
     public function run(): void
     {
 
-
         $user = User::create([
             'name' => 'Daniel Ivan Lopez',
             'email' => 'lopez.garcia1319@gmail.com',
-            'password' => Hash::make('password')
+            'password' => Hash::make('password'),
         ]);
 
         // Asigna el rol de administrador
@@ -31,9 +29,9 @@ class UserSeeder extends Seeder
 
         // Asigna los menús activos al rol de administrador
         $rolId = Role::query()->where('slug', 'admin')->first()->id;
-        //Obtener los menús activos
+        // Obtener los menús activos
         $menuIds = Menu::query()->where('is_active', true)->pluck('id');
-        //Obtener los permisos activos
+        // Obtener los permisos activos
         $permissionIds = Permission::query()->where('is_active', true)->pluck('id');
         // Insertar los menús activos al rol de administrador
         $menuIds->each(function ($menuId) use ($rolId) {
@@ -41,7 +39,7 @@ class UserSeeder extends Seeder
                 'menu_id' => $menuId,
                 'role_id' => $rolId,
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ]);
         });
 
@@ -51,7 +49,7 @@ class UserSeeder extends Seeder
                 'permission_id' => $permissionId,
                 'role_id' => $rolId,
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ]);
         });
     }

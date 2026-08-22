@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
     'old_values',
     'new_values',
     'ip_address',
-    'user_agent'
+    'user_agent',
 ])]
 class AuditLog extends Model
 {
@@ -32,6 +32,7 @@ class AuditLog extends Model
             'new_values' => 'array',
         ];
     }
+
     /**
      * Relación polimórfica hacia el modelo afectado (Paciente, Resultado, etc.)
      */

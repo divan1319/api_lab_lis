@@ -31,7 +31,7 @@ class LoginAuditProvider extends ServiceProvider
                 'email_attempted' => $event->user?->email,
                 'event' => 'successful',
                 'ip_address' => request()?->ip(),
-                'user_agent' => request()?->userAgent()
+                'user_agent' => request()?->userAgent(),
             ]);
         });
 

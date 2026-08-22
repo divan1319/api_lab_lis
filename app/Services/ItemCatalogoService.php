@@ -3,18 +3,18 @@
 namespace App\Services;
 
 use App\Models\ItemCatalogo;
-use App\Models\PerfilContenido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ItemCatalogoService
 {
-    public function get(array $params){
+    public function get(array $params)
+    {
         $items = ItemCatalogo::query()
             ->when($params['tipo'], function ($query) use ($params) {
                 return $query->where('tipo', $params['tipo']);
             })
-            ->when(!$params['maintenance'], function ($query) {
+            ->when(! $params['maintenance'], function ($query) {
                 return $query->where('activo', true);
             })
             ->withCount('examenes')

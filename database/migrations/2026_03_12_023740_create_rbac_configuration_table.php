@@ -41,7 +41,7 @@ return new class extends Migration
             $table->string('slug')->unique(); // Slug (Ej: 'dashboard')
             $table->string('route')->nullable(); // Ruta o URL (Ej: '/dashboard')
             $table->string('icon')->nullable();  // Clase de icono (Ej: 'fas fa-home')
-            $table->enum('type', ['link', 'header', 'divider', 'dropdown','detail'])->default('link');
+            $table->enum('type', ['link', 'header', 'divider', 'dropdown', 'detail'])->default('link');
             $table->integer('sort_order')->default(0); // Orden de aparición
             $table->boolean('is_active')->default(true);
             $table->timestamps();

@@ -42,9 +42,9 @@ class RoleTest extends TestCase
             ->assertJsonStructure([
                 'current_page',
                 'data' => [
-                    '*' => ['id', 'name', 'slug', 'is_active', 'permissions_count', 'menus_count', 'users_count']
+                    '*' => ['id', 'name', 'slug', 'is_active', 'permissions_count', 'menus_count', 'users_count'],
                 ],
-                'total'
+                'total',
             ]);
     }
 

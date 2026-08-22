@@ -26,7 +26,7 @@ class MenuService
             })
             ->withCount('roles');
 
-        if (!empty($params['tree'])) {
+        if (! empty($params['tree'])) {
             return Menu::query()
                 ->whereNull('parent_id')
                 ->when(isset($params['is_active']), function ($q) use ($params) {
@@ -36,8 +36,8 @@ class MenuService
                     $q->when(isset($params['is_active']), function ($sq) use ($params) {
                         $sq->where('is_active', filter_var($params['is_active'], FILTER_VALIDATE_BOOLEAN));
                     })
-                    ->with('children')
-                    ->orderBy('sort_order');
+                        ->with('children')
+                        ->orderBy('sort_order');
                 }])
                 ->orderBy('sort_order')
                 ->get();
@@ -45,8 +45,9 @@ class MenuService
 
         $query->with('parent:id,name,slug')->orderBy('sort_order');
 
-        if (!empty($params['paginado'])) {
+        if (! empty($params['paginado'])) {
             $perPage = $params['per_page'] ?? 15;
+
             return $query->paginate($perPage);
         }
 
@@ -90,6 +91,7 @@ class MenuService
     public function delete(Menu $menu): bool
     {
         $this->invalidateAffectedUsersCache($menu);
+
         return (bool) $menu->delete();
     }
 

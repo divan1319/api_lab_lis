@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\EstructuraExamen;
 use App\Models\ItemCatalogo;
 use App\Models\ParametroConfig;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class LaboratoryProSeeder extends Seeder
@@ -20,7 +19,7 @@ class LaboratoryProSeeder extends Seeder
             'nombre' => 'Hemograma Completo',
             'tipo' => 'examen',
             'precio' => 15.00,
-            'codigo_interno' => 'HEM-001'
+            'codigo_interno' => 'HEM-001',
         ]);
 
         // Parámetro: Hemoglobina
@@ -28,13 +27,13 @@ class LaboratoryProSeeder extends Seeder
             'examen_id' => $hemograma->id,
             'nombre' => 'Hemoglobina',
             'tipo' => 'parametro',
-            'orden' => 1
+            'orden' => 1,
         ]);
         ParametroConfig::create([
             'estructura_examen_id' => $eHb->id,
             'unidad_medida' => 'g/dL',
             'rango_referencia_texto' => '12.0 - 16.0',
-            'tipo_dato' => 'numerico'
+            'tipo_dato' => 'numerico',
         ]);
 
         // Parámetro: Hematocrito
@@ -42,14 +41,14 @@ class LaboratoryProSeeder extends Seeder
             'examen_id' => $hemograma->id,
             'nombre' => 'Hematocrito',
             'tipo' => 'parametro',
-            'orden' => 2
+            'orden' => 2,
         ]);
         ParametroConfig::create([
             'estructura_examen_id' => $eHt->id,
             'unidad_medida' => '%',
             'rango_referencia_texto' => '37.0 - 47.0',
             'tipo_dato' => 'numerico',
-            'formula' => '[Hemoglobina] * 3' // Ejemplo de cálculo automático
+            'formula' => '[Hemoglobina] * 3', // Ejemplo de cálculo automático
         ]);
 
         // --- 2. EXAMEN: GENERAL DE HECES (Estructura Jerárquica) ---
@@ -57,7 +56,7 @@ class LaboratoryProSeeder extends Seeder
             'nombre' => 'General de Heces',
             'tipo' => 'examen',
             'precio' => 10.00,
-            'codigo_interno' => 'HEC-001'
+            'codigo_interno' => 'HEC-001',
         ]);
 
         // SECCIÓN: EXAMEN MACROSCÓPICO
@@ -65,7 +64,7 @@ class LaboratoryProSeeder extends Seeder
             'examen_id' => $heces->id,
             'nombre' => 'Examen Macroscópico',
             'tipo' => 'seccion',
-            'orden' => 1
+            'orden' => 1,
         ]);
 
         // Parámetro dentro de Macroscópico: Color
@@ -74,12 +73,12 @@ class LaboratoryProSeeder extends Seeder
             'parent_id' => $secMacro->id,
             'nombre' => 'Color',
             'tipo' => 'parametro',
-            'orden' => 1
+            'orden' => 1,
         ]);
         ParametroConfig::create([
             'estructura_examen_id' => $pColor->id,
             'tipo_dato' => 'seleccion',
-            'opciones_seleccion' => ['Café', 'Amarillo', 'Verde', 'Negro']
+            'opciones_seleccion' => ['Café', 'Amarillo', 'Verde', 'Negro'],
         ]);
 
         // SECCIÓN: EXAMEN MICROSCÓPICO (PARASITOLOGÍA)
@@ -87,7 +86,7 @@ class LaboratoryProSeeder extends Seeder
             'examen_id' => $heces->id,
             'nombre' => 'Examen Microscópico',
             'tipo' => 'seccion',
-            'orden' => 2
+            'orden' => 2,
         ]);
 
         // Sub-Sección: Protozoarios (Una sección dentro de otra sección)
@@ -96,7 +95,7 @@ class LaboratoryProSeeder extends Seeder
             'parent_id' => $secMicro->id,
             'nombre' => 'Protozoarios',
             'tipo' => 'seccion',
-            'orden' => 1
+            'orden' => 1,
         ]);
 
         // Parámetro: Entamoeba Histolytica (Quistes)
@@ -105,12 +104,12 @@ class LaboratoryProSeeder extends Seeder
             'parent_id' => $subProto->id,
             'nombre' => 'Entamoeba Histolytica (Quistes)',
             'tipo' => 'parametro',
-            'orden' => 1
+            'orden' => 1,
         ]);
         ParametroConfig::create([
             'estructura_examen_id' => $pEntamoeba->id,
             'tipo_dato' => 'seleccion',
-            'opciones_seleccion' => ['No se observan', 'Escasos', 'Moderados', 'Abundantes']
+            'opciones_seleccion' => ['No se observan', 'Escasos', 'Moderados', 'Abundantes'],
         ]);
 
         // --- 3. PERFIL: CHEQUEO EJECUTIVO (Une Hemograma y Heces) ---
@@ -118,7 +117,7 @@ class LaboratoryProSeeder extends Seeder
             'nombre' => 'Perfil Chequeo Ejecutivo',
             'tipo' => 'perfil',
             'precio' => 22.00, // Descuento aplicado (15+10 = 25 -> 22)
-            'codigo_interno' => 'PER-EXE'
+            'codigo_interno' => 'PER-EXE',
         ]);
 
         // Aquí usamos la tabla perfil_contenido (relación muchos a muchos)

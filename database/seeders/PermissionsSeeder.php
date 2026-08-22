@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -42,12 +41,12 @@ class PermissionsSeeder extends Seeder
             [
                 'name' => 'Editar nodo',
                 'slug' => 'nodes.edit',
-                'group' => 'Examenes'
+                'group' => 'Examenes',
             ],
             [
                 'name' => 'Eliminar nodo',
                 'slug' => 'nodes.delete',
-                'group' => 'Examenes'
+                'group' => 'Examenes',
             ],
             [
                 'name' => 'Crear perfil',

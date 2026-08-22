@@ -3,10 +3,8 @@
 namespace Tests\Feature\Accesos;
 
 use App\Models\Menu;
-use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -62,9 +60,9 @@ class MenuTest extends TestCase
             ->assertJsonStructure([
                 'current_page',
                 'data' => [
-                    '*' => ['id', 'name', 'slug', 'type', 'is_active', 'roles_count']
+                    '*' => ['id', 'name', 'slug', 'type', 'is_active', 'roles_count'],
                 ],
-                'total'
+                'total',
             ]);
     }
 

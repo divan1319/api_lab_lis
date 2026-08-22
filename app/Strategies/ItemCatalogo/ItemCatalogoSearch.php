@@ -4,16 +4,14 @@ namespace App\Strategies\ItemCatalogo;
 
 use App\Models\ItemCatalogo;
 use App\Models\PerfilContenido;
-use App\Strategies\ItemCatalogo\ItemCatalogoStrategy;
 
 class ItemCatalogoSearch implements ItemCatalogoStrategy
 {
-
     public function apply(array $data)
     {
         $ids = explode(',', $data['ids']);
-        
-        return match($data['tipo']){
+
+        return match ($data['tipo']) {
             'perfil' => $this->resolveByPerfil($ids),
             'examen' => $this->resolveByExamen($ids),
             default => []
@@ -22,7 +20,7 @@ class ItemCatalogoSearch implements ItemCatalogoStrategy
 
     private function resolveByPerfil(array $ids)
     {
-        //obtener los examenes de esos perfiles
+        // obtener los examenes de esos perfiles
         $examenes = PerfilContenido::query()
             ->with(['examen', 'perfil'])
             ->whereIn('perfil_id', $ids)
@@ -30,7 +28,7 @@ class ItemCatalogoSearch implements ItemCatalogoStrategy
                 $query->where('activo', true);
             })
             ->get();
-        //agrupar por perfil_id
+        // agrupar por perfil_id
         $examenes = $examenes->groupBy('perfil_id')->map(function ($item) {
             return [
                 'id' => $item->first()->perfil_id,
@@ -44,7 +42,7 @@ class ItemCatalogoSearch implements ItemCatalogoStrategy
                         'precio' => $examen->examen->precio,
                         'codigo_interno' => $examen->examen->codigo_interno,
                     ];
-                })
+                }),
             ];
         })
             ->values()
@@ -69,6 +67,7 @@ class ItemCatalogoSearch implements ItemCatalogoStrategy
         })
             ->values()
             ->toArray();
+
         return $examenes;
     }
 }

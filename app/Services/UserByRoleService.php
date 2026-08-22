@@ -19,23 +19,23 @@ class UserByRoleService
     public function get(array $params)
     {
         $query = User::query()
-            ->whereHas("roles", function ($q) use ($params) {
-                $q->where("slug", $params["roleSlug"]);
+            ->whereHas('roles', function ($q) use ($params) {
+                $q->where('slug', $params['roleSlug']);
             })
-            ->when(! empty($params["search"]), function ($q) use ($params) {
-                $searchValue = $params["search"];
+            ->when(! empty($params['search']), function ($q) use ($params) {
+                $searchValue = $params['search'];
                 $q->where(function ($sub) use ($searchValue) {
-                    $sub->where("name", "like", "%{$searchValue}%")
-                        ->orWhere("email", "like", "%{$searchValue}%");
+                    $sub->where('name', 'like', "%{$searchValue}%")
+                        ->orWhere('email', 'like', "%{$searchValue}%");
                 });
             })
-            ->orderBy("id", "desc");
+            ->orderBy('id', 'desc');
 
-        if (! ($params["paginado"] ?? false)) {
-            return $query->limit($params["limit"] ?? 5)->get();
+        if (! ($params['paginado'] ?? false)) {
+            return $query->limit($params['limit'] ?? 5)->get();
         }
 
-        return $query->paginate($params["perPage"] ?? 10);
+        return $query->paginate($params['perPage'] ?? 10);
     }
 
     /**
@@ -46,16 +46,16 @@ class UserByRoleService
     public function store(array $data): User
     {
         $user = User::create([
-            "name" => $data["name"],
-            "email" => $data["email"],
-            "password" => Hash::make($data["password"]),
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
         ]);
 
         $user->roles()->attach(
-            Role::where("slug", $data["roleSlug"])->firstOrFail()->id
+            Role::where('slug', $data['roleSlug'])->firstOrFail()->id
         );
 
-        return $user->load("roles");
+        return $user->load('roles');
     }
 
     /**
@@ -66,12 +66,12 @@ class UserByRoleService
     public function update(User $user, array $data): User
     {
         $updateData = array_filter([
-            "name" => $data["name"] ?? null,
-            "email" => $data["email"] ?? null,
+            'name' => $data['name'] ?? null,
+            'email' => $data['email'] ?? null,
         ]);
 
-        if (! empty($data["password"])) {
-            $updateData["password"] = Hash::make($data["password"]);
+        if (! empty($data['password'])) {
+            $updateData['password'] = Hash::make($data['password']);
         }
 
         $user->update($updateData);

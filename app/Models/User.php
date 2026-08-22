@@ -23,7 +23,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, HasAudit;
+    use HasApiTokens, HasAudit, HasFactory, Notifiable;
 
     /**
      * The attributes that should be hidden for serialization.

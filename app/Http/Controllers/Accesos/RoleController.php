@@ -30,6 +30,7 @@ class RoleController extends Controller
             return response()->json($roles, 200);
         } catch (\Throwable $th) {
             Log::error('Error listing roles', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al obtener los roles',
                 'error' => $th->getMessage(),
@@ -41,9 +42,11 @@ class RoleController extends Controller
     {
         try {
             $role = $this->roleService->store($request->validated());
+
             return response()->json($role, 201);
         } catch (\Throwable $th) {
             Log::error('Error creating role', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al crear el rol',
                 'error' => $th->getMessage(),
@@ -55,6 +58,7 @@ class RoleController extends Controller
     {
         try {
             $role = Role::with(['permissions', 'menus'])->withCount(['users', 'permissions', 'menus'])->findOrFail($id);
+
             return response()->json($role, 200);
         } catch (\Throwable $th) {
             return response()->json([
@@ -68,9 +72,11 @@ class RoleController extends Controller
     {
         try {
             $updated = $this->roleService->update($role, $request->validated());
+
             return response()->json($updated, 200);
         } catch (\Throwable $th) {
             Log::error('Error updating role', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al actualizar el rol',
                 'error' => $th->getMessage(),
@@ -82,11 +88,13 @@ class RoleController extends Controller
     {
         try {
             $this->roleService->delete($role);
+
             return response()->json([
                 'message' => 'Rol eliminado exitosamente',
             ], 200);
         } catch (\Throwable $th) {
             Log::error('Error deleting role', ['error' => $th->getMessage()]);
+
             return response()->json([
                 'message' => 'Error al eliminar el rol',
                 'error' => $th->getMessage(),

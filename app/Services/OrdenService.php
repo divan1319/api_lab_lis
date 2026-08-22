@@ -12,6 +12,6 @@ class OrdenService
         return Orden::query()
             ->with(['paciente', 'recepcionista', 'tecnico'])
             ->paginate($params['perPage'])
-            ->through(fn($orden) => (new ObtenerOrdenResource($orden))->toArray(request()));
+            ->through(fn ($orden) => (new ObtenerOrdenResource($orden))->toArray(request()));
     }
 }

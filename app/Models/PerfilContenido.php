@@ -2,11 +2,9 @@
 
 namespace App\Models;
 
-use App\Traits\HasAudit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 #[Table('perfil_contenido', timestamps: false)]
@@ -16,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 ])]
 class PerfilContenido extends Pivot
 {
-    
     public function perfil(): BelongsTo
     {
         return $this->belongsTo(ItemCatalogo::class, 'perfil_id', 'id');
@@ -26,5 +23,4 @@ class PerfilContenido extends Pivot
     {
         return $this->belongsTo(ItemCatalogo::class, 'examen_id', 'id');
     }
-
 }

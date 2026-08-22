@@ -4,9 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Paciente;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class PacienteSeeder extends Seeder
@@ -17,11 +15,11 @@ class PacienteSeeder extends Seeder
     public function run(): void
     {
         $email_maria = 'maria.martinez@test.com';
-        //crear 2 paciente de prueba
+        // crear 2 paciente de prueba
         $user1 = User::create([
             'name' => 'Maria Martinez',
             'email' => $email_maria,
-            'password' => Hash::make('password')
+            'password' => Hash::make('password'),
         ]);
 
         $paciente1 = Paciente::create([
@@ -40,7 +38,7 @@ class PacienteSeeder extends Seeder
         $user2 = User::create([
             'name' => 'Juan Perez',
             'email' => $email_juan,
-            'password' => Hash::make('password')
+            'password' => Hash::make('password'),
         ]);
 
         $paciente2 = Paciente::create([
