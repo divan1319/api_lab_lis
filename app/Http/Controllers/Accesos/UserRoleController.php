@@ -23,8 +23,8 @@ class UserRoleController extends Controller
             $query = User::query()
                 ->when($search, function ($q, $search) {
                     $q->where(function ($sub) use ($search) {
-                        $sub->where('name', 'like', "%{$search}%")
-                            ->orWhere('email', 'like', "%{$search}%");
+                        $sub->where('name', 'ilike', "%{$search}%")
+                            ->orWhere('email', 'ilike', "%{$search}%");
                     });
                 })
                 ->with(['roles:id,name,slug,description'])

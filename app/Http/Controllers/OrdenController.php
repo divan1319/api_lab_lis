@@ -19,8 +19,11 @@ class OrdenController extends Controller
     {
         try {
             $perPage = $request?->query('per_page', 5);
+            $search = $request?->query('search', '');
+
             $ordenes = $this->ordenService->get(params: [
                 'perPage' => $perPage,
+                'search' => $search,
             ]);
 
             return response()->json($ordenes, 200);

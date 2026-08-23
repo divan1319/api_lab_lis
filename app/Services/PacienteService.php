@@ -30,16 +30,16 @@ class PacienteService
     public function get(array $params): LengthAwarePaginator|Collection
     {
         $query = Paciente::query()
-            ->with(['user.roles'])
+            //->with(['user.roles'])
             ->where('activo', true)
             ->when(! empty($params['search']), function ($q) use ($params) {
                 $search = $params['search'];
                 $q->where(function ($sub) use ($search) {
-                    $sub->where('nombres', 'like', "%{$search}%")
-                        ->orWhere('apellidos', 'like', "%{$search}%")
-                        ->orWhere('dui', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhere('telefono', 'like', "%{$search}%");
+                    $sub->where('nombres', 'ilike', "%{$search}%")
+                        ->orWhere('apellidos', 'ilike', "%{$search}%")
+                        ->orWhere('dui', 'ilike', "%{$search}%")
+                        ->orWhere('email', 'ilike', "%{$search}%")
+                        ->orWhere('telefono', 'ilike', "%{$search}%");
                 });
             })
             ->orderBy('id', 'desc');

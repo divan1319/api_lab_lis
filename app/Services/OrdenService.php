@@ -11,7 +11,27 @@ class OrdenService
     {
         return Orden::query()
             ->with(['paciente', 'recepcionista', 'tecnico'])
-            ->paginate($params['perPage'])
+            ->when(! empty($params['search']), function ($q) use ($params) {
+                $search = trim($params['search']);
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('codigo_orden', 'ilike', "%{$search}%")
+                        ->orWhere('estado', 'ilike', "%{$search}%")
+                        ->orWhereHas('paciente', function ($query) use ($search) {
+                            $query->where('nombres', 'ilike', "%{$search}%")
+                                ->orWhere('apellidos', 'ilike', "%{$search}%")
+                                ->orWhere('dui', 'ilike', "%{$search}%")
+                                ->orWhereRaw("CONCAT(nombres, ' ', apellidos) ILIKE ?", ["%{$search}%"]);
+                        })
+                        ->orWhereHas('recepcionista', function ($query) use ($search) {
+                            $query->where('name', 'ilike', "%{$search}%");
+                        })
+                        ->orWhereHas('tecnico', function ($query) use ($search) {
+                            $query->where('name', 'ilike', "%{$search}%");
+                        });
+                });
+            })
+            ->orderBy('id', 'desc')
+            ->paginate($params['perPage'] ?? 10)
             ->through(fn ($orden) => (new ObtenerOrdenResource($orden))->toArray(request()));
     }
 }

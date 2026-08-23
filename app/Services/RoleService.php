@@ -13,9 +13,9 @@ class RoleService
         $query = Role::query()
             ->when($params['search'] ?? null, function ($q, $search) {
                 $q->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('slug', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%");
+                    $sub->where('name', 'ilike', "%{$search}%")
+                        ->orWhere('slug', 'ilike', "%{$search}%")
+                        ->orWhere('description', 'ilike', "%{$search}%");
                 });
             })
             ->when(isset($params['is_active']), function ($q) use ($params) {

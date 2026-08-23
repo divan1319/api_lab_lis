@@ -25,8 +25,8 @@ class UserByRoleService
             ->when(! empty($params['search']), function ($q) use ($params) {
                 $searchValue = $params['search'];
                 $q->where(function ($sub) use ($searchValue) {
-                    $sub->where('name', 'like', "%{$searchValue}%")
-                        ->orWhere('email', 'like', "%{$searchValue}%");
+                    $sub->where('name', 'ilike', "%{$searchValue}%")
+                        ->orWhere('email', 'ilike', "%{$searchValue}%");
                 });
             })
             ->orderBy('id', 'desc');

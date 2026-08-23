@@ -13,9 +13,9 @@ class PermissionService
         $query = Permission::query()
             ->when($params['search'] ?? null, function ($q, $search) {
                 $q->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('slug', 'like', "%{$search}%")
-                        ->orWhere('group', 'like', "%{$search}%");
+                    $sub->where('name', 'ilike', "%{$search}%")
+                        ->orWhere('slug', 'ilike', "%{$search}%")
+                        ->orWhere('group', 'ilike', "%{$search}%");
                 });
             })
             ->when($params['group'] ?? null, function ($q, $group) {
