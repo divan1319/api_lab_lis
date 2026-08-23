@@ -36,9 +36,13 @@ class ItemCatalogo extends Model
             ];
 
             $prefix = $prefixes[$item->tipo] ?? 'GEN';
-            $nextNumber = static::where('tipo', $item->tipo)->count() + 1;
 
-            $item->codigo_interno = sprintf('%s-%06d', $prefix, $nextNumber);
+            $lastNumber = (int) static::where('tipo', $item->tipo)
+                ->whereNotNull('codigo_interno')
+                ->selectRaw('MAX(CAST(SUBSTRING(codigo_interno, 5) AS INTEGER)) as max_number')
+                ->value('max_number') ?? 0;
+
+            $item->codigo_interno = sprintf('%s-%06d', $prefix, $lastNumber + 1);
         });
     }
 
