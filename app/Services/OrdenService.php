@@ -4,12 +4,19 @@ namespace App\Services;
 
 use App\Http\Resources\Ordenes\ObtenerOrdenResource;
 use App\Models\Orden;
+use App\Models\User;
 
 class OrdenService
 {
-    public function get(array $params)
+    /**
+     * Obtiene el listado de órdenes filtrado por parámetros y rol de usuario.
+     *
+     * @param  array{perPage?: int, search?: string|null}  $params
+     */
+    public function get(array $params, ?User $user = null)
     {
         return Orden::query()
+            ->forUser($user)
             ->with(['paciente', 'recepcionista', 'tecnico'])
             ->when(! empty($params['search']), function ($q) use ($params) {
                 $search = trim($params['search']);

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\HasAudit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,6 +23,36 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class Orden extends Model
 {
     use HasAudit;
+
+    /**
+     * Filtra las órdenes según el rol del usuario autenticado.
+     *
+     * - Admin / Secretaria: Acceso global a todas las órdenes.
+     * - Técnico: Solo órdenes donde está asignado como técnico.
+     * - Paciente: Solo órdenes vinculadas a su ficha de paciente.
+     */
+    public function scopeForUser(Builder $query, ?User $user): Builder
+    {
+        if (! $user) {
+            return $query;
+        }
+
+        if ($user->hasRole('admin', 'secretaria')) {
+            return $query;
+        }
+
+        if ($user->hasRole('tecnico')) {
+            return $query->where('tecnico_id', $user->id);
+        }
+
+        if ($user->hasRole('paciente')) {
+            return $query->whereHas('paciente', function (Builder $q) use ($user) {
+                $q->where('user_id', $user->id);
+            });
+        }
+
+        return $query;
+    }
 
     public function paciente(): BelongsTo
     {

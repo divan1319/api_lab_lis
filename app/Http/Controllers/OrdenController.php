@@ -18,13 +18,17 @@ class OrdenController extends Controller
     public function index(Request $request)
     {
         try {
-            $perPage = $request?->query('per_page', 5);
-            $search = $request?->query('search', '');
+            $perPage = $request->query('per_page', 5);
+            $search = $request->query('search', '');
+            $user = $request->user();
 
-            $ordenes = $this->ordenService->get(params: [
-                'perPage' => $perPage,
-                'search' => $search,
-            ]);
+            $ordenes = $this->ordenService->get(
+                params: [
+                    'perPage' => $perPage,
+                    'search' => $search,
+                ],
+                user: $user
+            );
 
             return response()->json($ordenes, 200);
         } catch (\Throwable $th) {
