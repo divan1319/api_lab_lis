@@ -42,8 +42,8 @@ class ItemCatalogoService
 
     public function update(ItemCatalogo $item, array $data)
     {
-        Log::info('update', [$data]);
-        DB::transaction(function () use ($data, $item) {
+
+        return DB::transaction(function () use ($data, $item) {
             $item->update($data);
 
             if ($item->tipo === 'perfil' && isset($data['examenes_ids'])) {

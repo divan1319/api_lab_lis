@@ -47,7 +47,6 @@ class ItemCatalogoController extends Controller
                 'descripcion' => 'nullable|string',
                 'tipo' => 'required|in:perfil,examen',
                 'precio' => 'required|numeric|min:0',
-                'codigo_interno' => 'nullable|string|unique:items_catalogo,codigo_interno',
                 'examenes_ids' => 'nullable|array',
             ]);
 
@@ -71,7 +70,6 @@ class ItemCatalogoController extends Controller
                 'descripcion' => 'nullable|string',
                 'precio' => 'numeric|min:0',
                 'activo' => 'boolean',
-                'codigo_interno' => ['nullable', 'string', Rule::unique('items_catalogo', 'codigo_interno')->ignore($item->id)], // para que no valide el mismo registro
                 'examenes_ids' => 'nullable|array',
             ]);
 

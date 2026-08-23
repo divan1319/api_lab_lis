@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'descripcion',
     'tipo',
     'precio',
-    'codigo_interno',
     'activo',
 ])]
 class ItemCatalogo extends Model
@@ -27,6 +26,21 @@ class ItemCatalogo extends Model
     protected $casts = [
         'activo' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (ItemCatalogo $item): void {
+            $prefixes = [
+                'examen' => 'EXM',
+                'perfil' => 'PRF',
+            ];
+
+            $prefix = $prefixes[$item->tipo] ?? 'GEN';
+            $nextNumber = static::where('tipo', $item->tipo)->count() + 1;
+
+            $item->codigo_interno = sprintf('%s-%06d', $prefix, $nextNumber);
+        });
+    }
 
     protected $appends = ['examenes_ids'];
 
