@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\Ordenes\ObtenerOrdenResource;
 use App\Models\ItemCatalogo;
 use App\Models\Orden;
 use App\Models\OrdenDetalle;
@@ -29,6 +30,8 @@ class OrdenController extends Controller
                 ],
                 user: $user
             );
+
+            $ordenes->through(fn ($orden) => (new ObtenerOrdenResource($orden)));
 
             return response()->json($ordenes, 200);
         } catch (\Throwable $th) {

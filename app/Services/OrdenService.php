@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Http\Resources\Ordenes\ObtenerOrdenResource;
 use App\Models\Orden;
 use App\Models\User;
 
@@ -38,7 +37,6 @@ class OrdenService
                 });
             })
             ->orderBy('id', 'desc')
-            ->paginate($params['perPage'] ?? 10)
-            ->through(fn ($orden) => (new ObtenerOrdenResource($orden))->toArray(request()));
+            ->paginate($params['perPage'] ?? 10);
     }
 }
