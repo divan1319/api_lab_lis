@@ -6,6 +6,7 @@ use App\Models\EstructuraExamen;
 use App\Models\ItemCatalogo;
 use App\Models\Orden;
 use App\Models\OrdenDetalle;
+use App\Models\Paciente;
 use App\Models\ParametroConfig;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -37,6 +38,7 @@ class AuditServiceProvider extends ServiceProvider
             'parametro-config' => ParametroConfig::class,
             'orden' => Orden::class,
             'orden-detalle' => OrdenDetalle::class,
+            'paciente' => Paciente::class,
         ]);
     }
 }

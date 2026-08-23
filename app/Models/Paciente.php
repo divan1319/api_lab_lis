@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\HasAudit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Paciente extends Model
 {
+    use HasAudit;
+    
     public function ordenes(): HasMany
     {
         return $this->hasMany(Orden::class, 'paciente_id', 'id');
