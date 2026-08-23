@@ -16,13 +16,22 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'paciente_id',
     'tecnico_id',
     'recepcionista_id',
-    'codigo_orden',
     'total_neto',
     'estado',
 ])]
 class Orden extends Model
 {
     use HasAudit;
+
+    protected static function booted(): void
+    {
+        static::creating(function (Orden $orden): void {
+            $random = strtoupper(bin2hex(random_bytes(6)));
+            $timestamp = now()->format('YmdHis');
+
+            $orden->codigo_orden = "ORD-{$random}-{$timestamp}";
+        });
+    }
 
     /**
      * Filtra las órdenes según el rol del usuario autenticado.

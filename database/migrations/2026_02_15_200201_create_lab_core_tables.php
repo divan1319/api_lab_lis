@@ -85,10 +85,12 @@ return new class extends Migration
             $table->foreignId('paciente_id')->constrained('pacientes', 'id');
             $table->foreignId('tecnico_id')->nullable()->constrained('users', 'id');
             $table->foreignId('recepcionista_id')->constrained('users', 'id'); // Recepcionista
-            $table->string('codigo_orden', 20)->unique();
+            $table->string('codigo_orden', 75)->unique();
             $table->decimal('total_neto', 10, 2);
             $table->enum('estado', ['pendiente', 'en_proceso', 'validado', 'entregado', 'anulado'])->default('pendiente');
             $table->timestamps();
+
+            $table->index('codigo_orden', 'idx_orden_codigo_orden');
         });
 
         // 8. Detalle de la Orden (Items comprados)

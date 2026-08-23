@@ -44,7 +44,6 @@ class OrdenController extends Controller
                 $data = [
                     'paciente_id' => $request->paciente_id,
                     'recepcionista_id' => $request->recepcionista_id,
-                    'codigo_orden' => 'ORD-'.strtoupper(bin2hex(random_bytes(8))),
                     'total_neto' => $request->total,
                 ];
                 $ordenCreated = Orden::create($data);
