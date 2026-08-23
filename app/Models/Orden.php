@@ -47,16 +47,16 @@ class Orden extends Model
         }
 
         if ($user->hasRole('admin', 'secretaria')) {
-            return $query;
+            return $query->orderBy('id', 'desc');
         }
 
         if ($user->hasRole('tecnico')) {
-            return $query->where('tecnico_id', $user->id);
+            return $query->where('tecnico_id', $user->id)->orderBy('id', 'asc');
         }
 
         if ($user->hasRole('paciente')) {
             return $query->whereHas('paciente', function (Builder $q) use ($user) {
-                $q->where('user_id', $user->id);
+                $q->where('user_id', $user->id)->orderBy('id', 'desc');
             });
         }
 

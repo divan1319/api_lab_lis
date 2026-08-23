@@ -36,7 +36,7 @@ class OrdenService
                         });
                 });
             })
-            ->orderBy('id', 'desc')
+            
             ->paginate($params['perPage'] ?? 10);
     }
 }
