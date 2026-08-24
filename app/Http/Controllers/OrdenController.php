@@ -85,4 +85,13 @@ class OrdenController extends Controller
             return response()->json($th->getMessage(), 500);
         }
     }
+
+    public function show(Request $request, $id)
+    {
+     try {
+        //code...
+     } catch (\Throwable $th) {
+        //throw $th;
+     }   
+    }
 }
