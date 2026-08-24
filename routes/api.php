@@ -44,6 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('secretarias', SecretariaController::class);
     Route::apiResource('tecnicos', TecnicoController::class);
     Route::apiResource('orden', OrdenController::class);
+    Route::post('orden/{orden}/finalizar', [OrdenController::class, 'finalizar']);
     Route::get('orden/{orden}/examenes/{examen}/resultados', [ResultadoController::class, 'getEstructura']);
     Route::post('orden/{orden}/resultados', [ResultadoController::class, 'store']);
 

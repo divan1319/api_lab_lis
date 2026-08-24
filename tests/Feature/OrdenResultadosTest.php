@@ -312,4 +312,25 @@ class OrdenResultadosTest extends TestCase
         ])->assertStatus(422)
             ->assertJsonValidationErrors(['resultados.0.estructura_examen_id']);
     }
+
+    public function test_puede_finalizar_orden(): void
+    {
+        Sanctum::actingAs($this->adminUser);
+
+        $paciente = $this->createPaciente();
+        $orden = Orden::create([
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $this->adminUser->id,
+            'total_neto' => 10.00,
+            'estado' => 'en_proceso',
+        ]);
+
+        $response = $this->postJson("/api/orden/{$orden->id}/finalizar");
+
+        $response->assertStatus(200)
+            ->assertJsonPath('message', 'Orden finalizada y validada correctamente')
+            ->assertJsonPath('orden.estado', 'validada');
+
+        $this->assertEquals('validada', $orden->fresh()->estado);
+    }
 }

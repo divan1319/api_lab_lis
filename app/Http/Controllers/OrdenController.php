@@ -101,4 +101,22 @@ class OrdenController extends Controller
             ], 500);
         }
     }
+
+    public function finalizar(Request $request, $id)
+    {
+        try {
+            $user = $request->user();
+            $orden = $this->ordenService->finalizar((int) $id, $user);
+
+            return response()->json([
+                'message' => 'Orden finalizada y validada correctamente',
+                'orden' => new OrdenDetalleResource($orden),
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Error al finalizar la orden',
+                'error' => $th->getMessage(),
+            ], 500);
+        }
+    }
 }

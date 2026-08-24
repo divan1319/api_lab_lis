@@ -116,4 +116,26 @@ class OrdenService
             'estructura' => $estructura,
         ];
     }
+
+    /**
+     * Finaliza y valida una orden de laboratorio.
+     */
+    public function finalizar(int $id, ?User $user = null): Orden
+    {
+        $orden = Orden::query()->forUser($user)->findOrFail($id);
+
+        if (! $orden->tecnico_id && $user && $user->hasRole('tecnico', 'admin')) {
+            $orden->tecnico_id = $user->id;
+        }
+
+        $orden->estado = 'validada';
+        $orden->save();
+
+        return $orden->load([
+            'paciente',
+            'tecnico',
+            'recepcionista',
+            'detalles.item.examenes',
+        ]);
+    }
 }
