@@ -8,6 +8,7 @@ use App\Models\Orden;
 use App\Models\OrdenDetalle;
 use App\Models\Paciente;
 use App\Models\ParametroConfig;
+use App\Models\Resultado;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -39,6 +40,7 @@ class AuditServiceProvider extends ServiceProvider
             'orden' => Orden::class,
             'orden-detalle' => OrdenDetalle::class,
             'paciente' => Paciente::class,
+            'resultado' => Resultado::class
         ]);
     }
 }

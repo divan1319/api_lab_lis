@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\HasAudit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Resultado extends Model
 {
+
+    use HasAudit;
+
     protected $casts = [
         'alerta_fuera_rango' => 'boolean',
     ];
