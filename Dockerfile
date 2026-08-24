@@ -42,10 +42,15 @@ COPY . .
 RUN rm -rf bootstrap/cache/*.php
 
 # Optimización de Composer para PROD
-RUN composer install --no-dev --optimize-autoloader --no-scripts
+RUN composer install --no-dev --optimize-autoloader
 
-# Permisos
-RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
+# Crear estructura de directorios que Laravel exige y asignar permisos
+RUN mkdir -p storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
 USER www-data
 EXPOSE 9000

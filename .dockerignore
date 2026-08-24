@@ -2,6 +2,23 @@ node_modules
 vendor
 .git
 .env
+.env.*
 tests
+
+# Docker files (no necesarios dentro de la imagen)
 Dockerfile
+Dockerfile.dev
 docker-compose.yml
+docker-compose.dev.yml
+deploy.sh
+
+# Storage ephemeral (el volumen lo maneja Docker)
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+# IDE / Editor
+.idea
+.vscode
+*.md

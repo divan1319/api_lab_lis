@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Validar que existe el archivo de entorno de producción
 if [ ! -f .env.production ]; then
@@ -11,37 +12,23 @@ echo "🏗️  Iniciando DESPLIEGUE en PRODUCCIÓN (AWS Lightsail)..."
 # 1. Bajar y reconstruir
 docker compose up -d --build
 
-# --- INICIO DE BLOQUE DE PERMISOS ---
-echo "🔒 Reparando estructura y permisos (Fix Debian/Lightsail)..."
+# 2. Esperar a que la app esté lista
+echo "⏳ Esperando a que la app esté lista..."
+until docker exec api_lab_lis php -r 'echo "ready";' 2>/dev/null; do
+    sleep 2
+done
 
-# Creamos las subcarpetas necesarias que Laravel 12 exige para el caché
-docker exec -u root api_lab_lis mkdir -p \
-    /var/www/storage/framework/cache/data \
-    /var/www/storage/framework/sessions \
-    /var/www/storage/framework/views \
-    /var/www/storage/logs
-
-# Asignamos el dueño correcto (www-data es el estándar de la imagen oficial PHP-FPM)
-docker exec -u root api_lab_lis chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
-
-# Aplicamos permisos 775 (Seguro y funcional para producción)
-docker exec -u root api_lab_lis chmod -R 775 /var/www/storage /var/www/bootstrap/cache
-# --- FIN DE BLOQUE DE PERMISOS ---
-
-# 2. Limpieza y Optimización
-echo "🧹 Limpiando restos de caché..."
-docker exec -it api_lab_lis php artisan config:clear
-
+# 3. Optimización de Laravel
 echo "⚡ Optimizando Laravel para producción..."
-docker exec -it api_lab_lis php artisan optimize
-docker exec -it api_lab_lis php artisan view:cache
-docker exec -it api_lab_lis php artisan event:cache
+docker exec api_lab_lis php artisan optimize
+docker exec api_lab_lis php artisan view:cache
 
-# 3. Migraciones
+# 4. Migraciones
 #echo "🗄️  Ejecutando migraciones..."
-#docker exec -it api_lab_lis php artisan migrate --force
+#docker exec api_lab_lis php artisan migrate --force
 
+# 5. Reiniciar Worker para que tome los cambios
 echo "🔄 Reiniciando Worker..."
-docker exec -it worker_lab_lis php artisan queue:restart
+docker exec worker_lab_lis php artisan queue:restart
 
 echo "🚀 ¡Despliegue completado con éxito!"
