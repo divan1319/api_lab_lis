@@ -44,6 +44,11 @@ class EstructuraExamen extends Model
         return $this->belongsTo(ItemCatalogo::class, 'examen_id', 'id');
     }
 
+    public function resultados(): HasMany
+    {
+        return $this->hasMany(Resultado::class, 'estructura_examen_id', 'id');
+    }
+
     /**
      * Obtiene el historial de cambios de este registro,
      * ordenado desde el más reciente al más antiguo.

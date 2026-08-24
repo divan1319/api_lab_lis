@@ -87,7 +87,7 @@ return new class extends Migration
             $table->foreignId('recepcionista_id')->constrained('users', 'id'); // Recepcionista
             $table->string('codigo_orden', 75)->unique();
             $table->decimal('total_neto', 10, 2);
-            $table->enum('estado', ['pendiente', 'en_proceso', 'validada', 'entregada', 'anulada','cancelada','asignada' ])->default('pendiente');
+            $table->enum('estado', ['pendiente', 'en_proceso', 'validada', 'entregada', 'anulada', 'cancelada', 'asignada'])->default('pendiente');
             $table->timestamps();
 
             $table->index('codigo_orden', 'idx_orden_codigo_orden');

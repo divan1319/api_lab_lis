@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\Ordenes\ObtenerOrdenResource;
+use App\Http\Resources\Ordenes\OrdenDetalleResource;
 use App\Models\ItemCatalogo;
 use App\Models\Orden;
 use App\Models\OrdenDetalle;
@@ -88,10 +89,16 @@ class OrdenController extends Controller
 
     public function show(Request $request, $id)
     {
-     try {
-        //code...
-     } catch (\Throwable $th) {
-        //throw $th;
-     }   
+        try {
+            $user = $request->user();
+            $orden = $this->ordenService->find((int) $id, $user);
+
+            return response()->json(new OrdenDetalleResource($orden), 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Error al obtener la orden',
+                'error' => $th->getMessage(),
+            ], 500);
+        }
     }
 }

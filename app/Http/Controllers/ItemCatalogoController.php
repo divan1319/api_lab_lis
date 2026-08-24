@@ -7,7 +7,6 @@ use App\Models\ItemCatalogo;
 use App\Services\ItemCatalogoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 
 class ItemCatalogoController extends Controller
 {

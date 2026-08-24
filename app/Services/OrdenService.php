@@ -2,8 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\EstructuraExamen;
+use App\Models\ItemCatalogo;
 use App\Models\Orden;
+use App\Models\Resultado;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 
 class OrdenService
 {
@@ -36,7 +40,80 @@ class OrdenService
                         });
                 });
             })
-            
             ->paginate($params['perPage'] ?? 10);
+    }
+
+    /**
+     * Obtiene una orden por su ID con todas sus relaciones necesarias para vista detallada.
+     */
+    public function find(int $id, ?User $user = null): Orden
+    {
+        return Orden::query()
+            ->forUser($user)
+            ->with([
+                'paciente',
+                'tecnico',
+                'recepcionista',
+                'detalles.item.examenes',
+            ])
+            ->findOrFail($id);
+    }
+
+    /**
+     * Obtiene la estructura clínica de un examen con los resultados registrados para la orden.
+     *
+     * @return array{orden: array<string, mixed>, examen: array<string, mixed>, estructura: Collection}
+     */
+    public function getEstructuraConResultados(int $ordenId, int $examenId, ?User $user = null): array
+    {
+        $orden = Orden::query()->forUser($user)->findOrFail($ordenId);
+        $examen = ItemCatalogo::where('tipo', 'examen')->findOrFail($examenId);
+
+        $resultados = Resultado::where('orden_id', $ordenId)
+            ->whereIn('estructura_examen_id', function ($query) use ($examenId) {
+                $query->select('id')
+                    ->from('estructura_examen')
+                    ->where('examen_id', $examenId);
+            })
+            ->get()
+            ->keyBy('estructura_examen_id');
+
+        $attachResultados = function ($nodes) use (&$attachResultados, $resultados) {
+            foreach ($nodes as $node) {
+                if ($node->tipo === 'parametro') {
+                    $node->resultado = $resultados->get($node->id);
+                }
+
+                if ($node->relationLoaded('children') && $node->children->isNotEmpty()) {
+                    $attachResultados($node->children);
+                }
+            }
+        };
+
+        $loadChildren = function ($query) use (&$loadChildren) {
+            $query->with([
+                'parametroConfig',
+                'children' => $loadChildren,
+            ])->orderBy('orden');
+        };
+
+        $estructura = EstructuraExamen::query()
+            ->where('examen_id', $examenId)
+            ->whereNull('parent_id')
+            ->with(['parametroConfig', 'children' => $loadChildren])
+            ->orderBy('orden')
+            ->get();
+
+        $attachResultados($estructura);
+
+        return [
+            'orden' => [
+                'id' => $orden->id,
+                'codigo_orden' => $orden->codigo_orden,
+                'estado' => $orden->estado,
+            ],
+            'examen' => $examen->only('id', 'nombre', 'descripcion', 'precio', 'codigo_interno'),
+            'estructura' => $estructura,
+        ];
     }
 }

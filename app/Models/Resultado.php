@@ -18,6 +18,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Resultado extends Model
 {
+    protected $casts = [
+        'alerta_fuera_rango' => 'boolean',
+    ];
+
     public function orden(): BelongsTo
     {
         return $this->belongsTo(Orden::class, 'orden_id', 'id');

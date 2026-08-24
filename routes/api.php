@@ -9,6 +9,7 @@ use App\Http\Controllers\CatalogoTreeController;
 use App\Http\Controllers\ItemCatalogoController;
 use App\Http\Controllers\OrdenController;
 use App\Http\Controllers\PacienteController;
+use App\Http\Controllers\ResultadoController;
 use App\Http\Controllers\SecretariaController;
 use App\Http\Controllers\TecnicoController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('secretarias', SecretariaController::class);
     Route::apiResource('tecnicos', TecnicoController::class);
     Route::apiResource('orden', OrdenController::class);
+    Route::get('orden/{orden}/examenes/{examen}/resultados', [ResultadoController::class, 'getEstructura']);
+    Route::post('orden/{orden}/resultados', [ResultadoController::class, 'store']);
 
     Route::prefix('accesos')->group(function () {
         Route::apiResource('roles', RoleController::class);
