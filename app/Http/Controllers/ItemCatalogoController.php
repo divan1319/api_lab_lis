@@ -42,6 +42,7 @@ class ItemCatalogoController extends Controller
     {
         try {
             $data = $request->validate([
+                'categoria_item_catalogo_id' => 'nullable|exists:categoria_item_catalogo,id',
                 'nombre' => 'required|string|max:150',
                 'descripcion' => 'nullable|string',
                 'tipo' => 'required|in:perfil,examen',

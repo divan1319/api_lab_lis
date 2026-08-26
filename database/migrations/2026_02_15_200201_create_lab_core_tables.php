@@ -34,9 +34,18 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        Schema::create('categoria_item_catalogo', function (Blueprint $table) {
+            $table->id();
+            $table->string('codigo')->unique();
+            $table->string('nombre');
+            $table->boolean('activo')->default(true);
+            $table->timestamps();
+        });
+
         // 3. Catálogo de Items (Lo que se vende)
         Schema::create('items_catalogo', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('categoria_item_catalogo_id')->nullable()->constrained('categoria_item_catalogo', 'id');
             $table->string('nombre', 150);
             $table->text('descripcion')->nullable();
             $table->enum('tipo', ['perfil', 'examen']);

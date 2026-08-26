@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Table('items_catalogo')]
 #[Fillable([
+    'categoria_item_catalogo_id',
     'nombre',
     'descripcion',
     'tipo',
@@ -75,6 +77,11 @@ class ItemCatalogo extends Model
     public function ordenDetalles(): HasMany
     {
         return $this->hasMany(OrdenDetalle::class, 'item_id', 'id');
+    }
+
+    public function categoriaItemCatalogo(): BelongsTo
+    {
+        return $this->belongsTo(CategoriaItemCatalogo::class, 'categoria_item_catalogo_id', 'id');
     }
 
     /**
