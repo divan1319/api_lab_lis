@@ -16,7 +16,20 @@ class ItemCatalogoService
             ->when(! $params['maintenance'], function ($query) {
                 return $query->where('activo', true);
             })
+            ->with(['categoriaItemCatalogo'])
             ->withCount('examenes')
+            ->when(!empty($params['search']), function ($q) use ($params){
+                $search = $params['search'];
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('nombre', 'ilike', "%{$search}%")
+                        ->orWhere('descripcion', 'ilike', "%{$search}%")
+                        ->orWhere('codigo_interno', 'ilike', "%{$search}%")
+                        ->orWhere('precio', 'ilike', "%{$search}%")
+                        ->orWhereHas('categoriaItemCatalogo', function ($q) use ($search) {
+                            $q->where('nombre', 'ilike', "%{$search}%");
+                        });
+                });
+            })
             ->orderBy('id', 'desc');
 
         if ($params['paginado']) {

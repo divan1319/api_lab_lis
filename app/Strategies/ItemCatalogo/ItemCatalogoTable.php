@@ -2,6 +2,7 @@
 
 namespace App\Strategies\ItemCatalogo;
 
+use App\Http\Resources\ItemCatalogo\ItemCatalogoTableResource;
 use App\Services\ItemCatalogoService;
 
 class ItemCatalogoTable implements ItemCatalogoStrategy
@@ -10,6 +11,8 @@ class ItemCatalogoTable implements ItemCatalogoStrategy
 
     public function apply(array $data)
     {
-        return $this->itemCatalogoService->get(params: $data);
+        $items = $this->itemCatalogoService->get(params: $data);
+
+        return $items->through(fn ($item) => (new ItemCatalogoTableResource($item)));
     }
 }

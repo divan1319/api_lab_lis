@@ -21,6 +21,7 @@ class ItemCatalogoController extends Controller
             $llave = $request->query('key', null);
             $ids = $request->query('ids', null);
             $maintenance = $request->boolean('maintenance', false);
+            $search = $request->query('search', null);
 
             $strategy = ItemCatalogoFactory::make(key: $llave);
 
@@ -30,6 +31,7 @@ class ItemCatalogoController extends Controller
                 'perPage' => $perPage,
                 'ids' => $ids,
                 'maintenance' => $maintenance,
+                'search' => $search,
             ]);
 
             return response()->json($items, 200);
