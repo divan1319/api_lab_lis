@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
             if ($user->hasPermission($ability)) {
                 return true;
             }
+
+            return Response::deny('No cuentas con los permisos necesarios para realizar esta acción.');
         });
 
     }
