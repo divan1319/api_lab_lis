@@ -10,6 +10,7 @@ use App\Http\Controllers\CategoriaItemCatalogoController;
 use App\Http\Controllers\ItemCatalogoController;
 use App\Http\Controllers\OrdenController;
 use App\Http\Controllers\PacienteController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResultadoController;
 use App\Http\Controllers\SecretariaController;
 use App\Http\Controllers\TecnicoController;
@@ -20,6 +21,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+    Route::put('/user', [ProfileController::class, 'update']);
 });
 
 Route::prefix('catalogo')->group(function () {

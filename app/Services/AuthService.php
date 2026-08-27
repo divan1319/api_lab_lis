@@ -29,7 +29,7 @@ class AuthService
      */
     public function getAuthenticatedUserData(User $user): array
     {
-        $user->load('roles.permissions', 'roles.menus');
+        $user->load(['roles.permissions', 'roles.menus', 'paciente']);
 
         $roleIds = $user->roles->pluck('id');
 
@@ -53,8 +53,16 @@ class AuthService
             ->orderBy('sort_order')
             ->get();
 
+        $userData = $user->withoutRelations()->toArray();
+        $userData['roles'] = $user->roles->map(fn ($r) => [
+            'id' => $r->id,
+            'name' => $r->name,
+            'slug' => $r->slug,
+        ])->toArray();
+        $userData['paciente'] = $user->paciente ? $user->paciente->toArray() : null;
+
         return [
-            'user' => $user->withoutRelations()->toArray(),
+            'user' => $userData,
             'permissions' => $permissions,
             'menus' => $menus->toArray(),
         ];
