@@ -11,6 +11,7 @@ use App\Http\Controllers\ItemCatalogoController;
 use App\Http\Controllers\OrdenController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\ResultadoController;
 use App\Http\Controllers\SecretariaController;
 use App\Http\Controllers\TecnicoController;
@@ -48,6 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('tecnicos', TecnicoController::class);
     Route::apiResource('orden', OrdenController::class);
     Route::apiResource('categoria-item-catalogo', CategoriaItemCatalogoController::class);
+    Route::get('orden/{orden}/reporte-pdf', [ReporteController::class, 'descargarPdf']);
     Route::post('orden/{orden}/finalizar', [OrdenController::class, 'finalizar']);
     Route::get('orden/{orden}/examenes/{examen}/resultados', [ResultadoController::class, 'getEstructura']);
     Route::post('orden/{orden}/resultados', [ResultadoController::class, 'store']);

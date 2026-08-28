@@ -19,7 +19,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Resultado extends Model
 {
-
     use HasAudit;
 
     protected $casts = [

@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 
 class CategoriaItemCatalogoController extends Controller
 {
-
     public function index(Request $request)
     {
         try {

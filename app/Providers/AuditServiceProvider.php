@@ -40,7 +40,7 @@ class AuditServiceProvider extends ServiceProvider
             'orden' => Orden::class,
             'orden-detalle' => OrdenDetalle::class,
             'paciente' => Paciente::class,
-            'resultado' => Resultado::class
+            'resultado' => Resultado::class,
         ]);
     }
 }

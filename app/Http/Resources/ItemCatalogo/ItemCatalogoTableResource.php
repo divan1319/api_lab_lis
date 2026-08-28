@@ -20,7 +20,7 @@ class ItemCatalogoTableResource extends JsonResource
             'descripcion' => $this->descripcion,
             'precio' => $this->precio,
             'tipo' => $this->tipo,
-            'categoria' => $this->whenLoaded('categoriaItemCatalogo', fn() => $this->categoriaItemCatalogo->nombre),
+            'categoria' => $this->whenLoaded('categoriaItemCatalogo', fn () => $this->categoriaItemCatalogo->nombre),
             'categoria_item_catalogo_id' => $this->categoria_item_catalogo_id,
             'codigo_interno' => $this->codigo_interno,
             'examenes_count' => $this->examenes_count,

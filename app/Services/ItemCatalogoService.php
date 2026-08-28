@@ -18,7 +18,7 @@ class ItemCatalogoService
             })
             ->with(['categoriaItemCatalogo'])
             ->withCount('examenes')
-            ->when(!empty($params['search']), function ($q) use ($params){
+            ->when(! empty($params['search']), function ($q) use ($params) {
                 $search = $params['search'];
                 $q->where(function ($sub) use ($search) {
                     $sub->where('nombre', 'ilike', "%{$search}%")

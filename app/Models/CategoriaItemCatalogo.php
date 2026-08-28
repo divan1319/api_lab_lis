@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class CategoriaItemCatalogo extends Model
 {
-
     public function itemCatalogos(): HasMany
     {
         return $this->hasMany(ItemCatalogo::class, 'categoria_item_catalogo_id', 'id');
