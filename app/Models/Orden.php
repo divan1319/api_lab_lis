@@ -18,10 +18,16 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'recepcionista_id',
     'total_neto',
     'estado',
+    'pago_parcial',
+    'cantidad_pago_parcial',
 ])]
 class Orden extends Model
 {
     use HasAudit;
+
+    protected $casts = [
+        'pago_parcial' => 'boolean',
+    ];
 
     protected static function booted(): void
     {
