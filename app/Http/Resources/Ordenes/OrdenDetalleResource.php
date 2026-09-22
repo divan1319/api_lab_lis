@@ -76,6 +76,8 @@ class OrdenDetalleResource extends JsonResource
             'codigo_orden' => $this->codigo_orden,
             'total_neto' => $this->total_neto,
             'estado' => $this->estado,
+            'pago_parcial' => (bool) $this->pago_parcial,
+            'cantidad_pago_parcial' => $this->cantidad_pago_parcial,
             'paciente_id' => $this->paciente_id,
             'tecnico_id' => $this->tecnico_id,
             'recepcionista_id' => $this->recepcionista_id,

@@ -45,10 +45,15 @@ class OrdenController extends Controller
         try {
             $orden = DB::transaction(function () use ($request) {
 
+                $pagoParcial = $request->boolean('pago_parcial', false);
+                $cantidadPagoParcial = $pagoParcial ? $request->input('cantidad_pago_parcial') : null;
+
                 $data = [
                     'paciente_id' => $request->paciente_id,
                     'recepcionista_id' => $request->recepcionista_id,
                     'total_neto' => $request->total,
+                    'pago_parcial' => $pagoParcial,
+                    'cantidad_pago_parcial' => $cantidadPagoParcial,
                 ];
                 $ordenCreated = Orden::create($data);
 

@@ -333,4 +333,83 @@ class OrdenResultadosTest extends TestCase
 
         $this->assertEquals('validada', $orden->fresh()->estado);
     }
+    public function test_puede_crear_orden_con_pago_parcial(): void
+    {
+        Sanctum::actingAs($this->adminUser);
+
+        $paciente = $this->createPaciente();
+        $examen = ItemCatalogo::create([
+            'nombre' => 'Hemograma Completo',
+            'tipo' => 'examen',
+            'precio' => 15.00,
+            'activo' => true,
+        ]);
+
+        $payload = [
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $this->adminUser->id,
+            'total' => 15.00,
+            'pago_parcial' => true,
+            'cantidad_pago_parcial' => 10.00,
+            'items' => [
+                ['id' => $examen->id, 'tipo' => 'examen'],
+            ],
+        ];
+
+        $response = $this->postJson('/api/orden', $payload);
+
+        $response->assertStatus(201);
+        $ordenId = $response->json('id');
+
+        $this->assertDatabaseHas('ordenes', [
+            'id' => $ordenId,
+            'paciente_id' => $paciente->id,
+            'total_neto' => 15.00,
+            'pago_parcial' => true,
+            'cantidad_pago_parcial' => 10.00,
+        ]);
+
+        $this->assertDatabaseHas('orden_detalles', [
+            'orden_id' => $ordenId,
+            'item_id' => $examen->id,
+            'precio_aplicado' => 15.00,
+        ]);
+    }
+
+    public function test_puede_crear_orden_sin_pago_parcial(): void
+    {
+        Sanctum::actingAs($this->adminUser);
+
+        $paciente = $this->createPaciente();
+        $examen = ItemCatalogo::create([
+            'nombre' => 'Glucosa en Ayunas',
+            'tipo' => 'examen',
+            'precio' => 8.00,
+            'activo' => true,
+        ]);
+
+        $payload = [
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $this->adminUser->id,
+            'total' => 8.00,
+            'pago_parcial' => false,
+            'cantidad_pago_parcial' => null,
+            'items' => [
+                ['id' => $examen->id, 'tipo' => 'examen'],
+            ],
+        ];
+
+        $response = $this->postJson('/api/orden', $payload);
+
+        $response->assertStatus(201);
+        $ordenId = $response->json('id');
+
+        $this->assertDatabaseHas('ordenes', [
+            'id' => $ordenId,
+            'paciente_id' => $paciente->id,
+            'total_neto' => 8.00,
+            'pago_parcial' => false,
+            'cantidad_pago_parcial' => null,
+        ]);
+    }
 }

@@ -16,10 +16,13 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'paciente_id',
     'tecnico_id',
     'recepcionista_id',
-    'total_neto',
     'estado',
+    'total_bruto',
+    'porcentaje_descuento',
+    'total_neto',
     'pago_parcial',
     'cantidad_pago_parcial',
+    'total_pagado',
 ])]
 class Orden extends Model
 {
