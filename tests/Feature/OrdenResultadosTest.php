@@ -391,7 +391,9 @@ class OrdenResultadosTest extends TestCase
         $payload = [
             'paciente_id' => $paciente->id,
             'recepcionista_id' => $this->adminUser->id,
-            'total' => 8.00,
+            'total_bruto' => 8.00,
+            'porcentaje_descuento' => 0,
+            'total_neto' => 8.00,
             'pago_parcial' => false,
             'cantidad_pago_parcial' => null,
             'items' => [
@@ -407,9 +409,54 @@ class OrdenResultadosTest extends TestCase
         $this->assertDatabaseHas('ordenes', [
             'id' => $ordenId,
             'paciente_id' => $paciente->id,
+            'total_bruto' => 8.00,
+            'porcentaje_descuento' => 0,
             'total_neto' => 8.00,
+            'total_pagado' => 8.00,
             'pago_parcial' => false,
             'cantidad_pago_parcial' => null,
+        ]);
+    }
+
+    public function test_puede_crear_orden_con_descuento_y_pago_parcial(): void
+    {
+        Sanctum::actingAs($this->adminUser);
+
+        $paciente = $this->createPaciente();
+        $examen = ItemCatalogo::create([
+            'nombre' => 'Perfil Lipídico',
+            'tipo' => 'examen',
+            'precio' => 100.00,
+            'activo' => true,
+        ]);
+
+        $payload = [
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $this->adminUser->id,
+            'total_bruto' => 100.00,
+            'porcentaje_descuento' => 20.00, // 20% desc -> total_neto = 80.00
+            'total_neto' => 80.00,
+            'pago_parcial' => true,
+            'cantidad_pago_parcial' => 30.00,
+            'items' => [
+                ['id' => $examen->id, 'tipo' => 'examen'],
+            ],
+        ];
+
+        $response = $this->postJson('/api/orden', $payload);
+
+        $response->assertStatus(201);
+        $ordenId = $response->json('id');
+
+        $this->assertDatabaseHas('ordenes', [
+            'id' => $ordenId,
+            'paciente_id' => $paciente->id,
+            'total_bruto' => 100.00,
+            'porcentaje_descuento' => 20.00,
+            'total_neto' => 80.00,
+            'pago_parcial' => true,
+            'cantidad_pago_parcial' => 30.00,
+            'total_pagado' => 30.00,
         ]);
     }
 }

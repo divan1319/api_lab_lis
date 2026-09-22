@@ -45,15 +45,29 @@ class OrdenController extends Controller
         try {
             $orden = DB::transaction(function () use ($request) {
 
+                $totalBruto = (float) ($request->input('total_bruto') ?? $request->input('total') ?? 0);
+                $porcentajeDescuento = (float) $request->input('porcentaje_descuento', 0);
+
+                $totalNeto = $request->has('total_neto')
+                    ? (float) $request->input('total_neto')
+                    : round($totalBruto - (($totalBruto * $porcentajeDescuento) / 100), 2);
+
                 $pagoParcial = $request->boolean('pago_parcial', false);
-                $cantidadPagoParcial = $pagoParcial ? $request->input('cantidad_pago_parcial') : null;
+                $cantidadPagoParcial = $pagoParcial ? (float) $request->input('cantidad_pago_parcial') : null;
+
+                $totalPagado = $request->has('total_pagado')
+                    ? (float) $request->input('total_pagado')
+                    : ($pagoParcial ? ($cantidadPagoParcial ?? 0) : $totalNeto);
 
                 $data = [
                     'paciente_id' => $request->paciente_id,
                     'recepcionista_id' => $request->recepcionista_id,
-                    'total_neto' => $request->total,
+                    'total_bruto' => $totalBruto,
+                    'porcentaje_descuento' => $porcentajeDescuento,
+                    'total_neto' => $totalNeto,
                     'pago_parcial' => $pagoParcial,
                     'cantidad_pago_parcial' => $cantidadPagoParcial,
+                    'total_pagado' => $totalPagado,
                 ];
                 $ordenCreated = Orden::create($data);
 

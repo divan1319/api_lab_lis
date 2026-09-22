@@ -39,6 +39,13 @@ class Orden extends Model
             $timestamp = now()->format('YmdHis');
 
             $orden->codigo_orden = "ORD-{$random}-{$timestamp}";
+
+            if (! isset($orden->total_bruto)) {
+                $orden->total_bruto = $orden->total_neto ?? 0;
+            }
+            if (! isset($orden->total_pagado)) {
+                $orden->total_pagado = $orden->pago_parcial ? ($orden->cantidad_pago_parcial ?? 0) : ($orden->total_neto ?? 0);
+            }
         });
     }
 
