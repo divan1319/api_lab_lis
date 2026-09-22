@@ -5,12 +5,87 @@ namespace App\Services;
 use App\Models\EstructuraExamen;
 use App\Models\ItemCatalogo;
 use App\Models\Orden;
+use App\Models\OrdenDetalle;
 use App\Models\Resultado;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class OrdenService
 {
+    /**
+     * Crea una nueva orden con sus detalles dentro de una transacción.
+     *
+     * @param  array{
+     *     paciente_id: int,
+     *     recepcionista_id: int,
+     *     total_bruto?: float,
+     *     total?: float,
+     *     porcentaje_descuento?: float,
+     *     total_neto?: float,
+     *     pago_parcial?: bool,
+     *     cantidad_pago_parcial?: float,
+     *     total_pagado?: float,
+     *     items: array<int, array{id: int}>
+     * }  $data
+     */
+    public function create(array $data): Orden
+    {
+        return DB::transaction(function () use ($data) {
+            $totalBruto = (float) ($data['total_bruto'] ?? $data['total'] ?? 0);
+            $porcentajeDescuento = (float) ($data['porcentaje_descuento'] ?? 0);
+
+            $totalNeto = isset($data['total_neto'])
+                ? (float) $data['total_neto']
+                : round($totalBruto - (($totalBruto * $porcentajeDescuento) / 100), 2);
+
+            $pagoParcial = (bool) ($data['pago_parcial'] ?? false);
+            $cantidadPagoParcial = $pagoParcial ? (float) ($data['cantidad_pago_parcial'] ?? 0) : null;
+
+            $totalPagado = isset($data['total_pagado'])
+                ? (float) $data['total_pagado']
+                : ($pagoParcial ? ($cantidadPagoParcial ?? 0) : $totalNeto);
+
+            $orden = Orden::create([
+                'paciente_id' => $data['paciente_id'],
+                'recepcionista_id' => $data['recepcionista_id'],
+                'total_bruto' => $totalBruto,
+                'porcentaje_descuento' => $porcentajeDescuento,
+                'total_neto' => $totalNeto,
+                'pago_parcial' => $pagoParcial,
+                'cantidad_pago_parcial' => $cantidadPagoParcial,
+                'total_pagado' => $totalPagado,
+            ]);
+
+            // Pre-cargamos todos los items en una sola consulta para evitar el problema N+1
+            $itemIds = collect($data['items'])->pluck('id');
+            $itemsCatalogo = ItemCatalogo::whereIn('id', $itemIds)->get()->keyBy('id');
+
+            $detalles = [];
+
+            foreach ($data['items'] as $item) {
+                $itemCatalogo = $itemsCatalogo->get($item['id']);
+
+                if (! $itemCatalogo) {
+                    throw new \Exception("Item de catálogo no encontrado: {$item['id']}");
+                }
+
+                $detalles[] = [
+                    'orden_id' => $orden->id,
+                    'item_id' => $itemCatalogo->id,
+                    'precio_aplicado' => $itemCatalogo->precio,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+
+            // Una sola inserción masiva
+            OrdenDetalle::insert($detalles);
+
+            return $orden;
+        });
+    }
+
     /**
      * Obtiene el listado de órdenes filtrado por parámetros y rol de usuario.
      *
