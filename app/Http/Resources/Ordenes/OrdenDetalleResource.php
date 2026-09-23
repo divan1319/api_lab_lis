@@ -114,6 +114,12 @@ class OrdenDetalleResource extends JsonResource
                     'email' => $this->recepcionista->email,
                 ] : null;
             }),
+            'examenes_ids' => $this->whenLoaded('detalles', function () {
+                return $this->detalles->filter(fn ($d) => $d->item && $d->item->tipo === 'examen')->pluck('item_id')->values();
+            }),
+            'perfiles_ids' => $this->whenLoaded('detalles', function () {
+                return $this->detalles->filter(fn ($d) => $d->item && $d->item->tipo === 'perfil')->pluck('item_id')->values();
+            }),
             'arbol_examenes' => $arbolExamenes,
         ];
     }

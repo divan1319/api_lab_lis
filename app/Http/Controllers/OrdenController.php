@@ -39,11 +39,31 @@ class OrdenController extends Controller
     public function store(Request $request)
     {
         try {
-            $orden = $this->ordenService->create($request->all());
+            $orden = $this->ordenService->create($request->all(), $request->user());
 
             return response()->json($orden, 201);
         } catch (\Throwable $th) {
             return response()->json($th->getMessage(), 500);
+        }
+    }
+
+    public function update(Request $request, $id)
+    {
+        try {
+            $user = $request->user();
+            $orden = $this->ordenService->update((int) $id, $request->all(), $user);
+
+            return response()->json(new OrdenDetalleResource($orden), 200);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'message' => 'Error de validación',
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Error al actualizar la orden',
+                'error' => $th->getMessage(),
+            ], 400);
         }
     }
 
