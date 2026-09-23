@@ -99,4 +99,20 @@ class OrdenController extends Controller
             ], 500);
         }
     }
+    public function destroy(Request $request, $id)
+    {
+        try {
+            $user = $request->user();
+            $this->ordenService->destroy((int) $id, $user);
+
+            return response()->json([
+                'message' => 'Orden eliminada correctamente',
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Error al eliminar la orden',
+                'error' => $th->getMessage(),
+            ], 400);
+        }
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Actions\Orden\AsignarTecnicoAction;
 use App\Actions\Orden\EditarDetallesOrdenAction;
+use App\Actions\Orden\EliminarOrdenAction;
 use App\Models\EstructuraExamen;
 use App\Models\ItemCatalogo;
 use App\Models\Orden;
@@ -112,6 +113,16 @@ class OrdenService
                 'detalles.item.examenes',
             ]);
         });
+    }
+
+    /**
+     * Elimina una orden de laboratorio si cumple las condiciones de estado y resultados.
+     */
+    public function destroy(int $id, ?User $user = null): void
+    {
+        $orden = Orden::query()->forUser($user)->findOrFail($id);
+
+        (new EliminarOrdenAction)->execute($orden);
     }
 
     /**
