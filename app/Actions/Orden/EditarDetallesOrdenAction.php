@@ -53,6 +53,10 @@ class EditarDetallesOrdenAction
      */
     private function shouldExecute(array $data): bool
     {
+        if (isset($data['estado']) && strtolower((string) $data['estado']) === 'entregada') {
+            return false;
+        }
+
         return array_key_exists('items', $data)
             || array_key_exists('paciente_id', $data)
             || array_key_exists('porcentaje_descuento', $data)

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Actions\Orden\AsignarTecnicoAction;
 use App\Actions\Orden\EditarDetallesOrdenAction;
 use App\Actions\Orden\EliminarOrdenAction;
+use App\Actions\Orden\EntregarOrdenAction;
 use App\Models\EstructuraExamen;
 use App\Models\ItemCatalogo;
 use App\Models\Orden;
@@ -102,6 +103,7 @@ class OrdenService
             $orden = Orden::query()->forUser($user)->findOrFail($id);
 
             $orden = (new AsignarTecnicoAction)->execute($orden, $data);
+            $orden = (new EntregarOrdenAction)->execute($orden, $data);
             $orden = (new EditarDetallesOrdenAction)->execute($orden, $data, $user);
 
             $orden->save();
@@ -118,6 +120,15 @@ class OrdenService
     /**
      * Elimina una orden de laboratorio si cumple las condiciones de estado y resultados.
      */
+
+    /**
+     * Entrega una orden y liquida el saldo restante en caso de pago parcial.
+     */
+    public function entregar(int $id, ?User $user = null): Orden
+    {
+        return $this->update($id, ['estado' => 'entregada'], $user);
+    }
+
     public function destroy(int $id, ?User $user = null): void
     {
         $orden = Orden::query()->forUser($user)->findOrFail($id);
