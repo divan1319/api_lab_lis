@@ -36,6 +36,10 @@ class ItemCatalogoService
             return $items->paginate($params['perPage']);
         }
 
+        if (empty($params['search'])) {
+            return $items->limit($params['limit'] ?? null)->get();
+        }
+
         return $items->get();
     }
 
