@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\Gate;
 
 #[Table('ordenes')]
 #[Fillable([
@@ -55,6 +56,7 @@ class Orden extends Model
      * - Admin / Secretaria: Acceso global a todas las órdenes.
      * - Técnico: Solo órdenes donde está asignado como técnico.
      * - Paciente: Solo órdenes vinculadas a su ficha de paciente.
+     * - Otros roles: todas si tienen el permiso 'ordenes.view'; de lo contrario, ninguna.
      */
     public function scopeForUser(Builder $query, ?User $user): Builder
     {
@@ -76,7 +78,19 @@ class Orden extends Model
             });
         }
 
-        return $query;
+        if (Gate::forUser($user)->allows('ordenes.view')) {
+            return $query->orderBy('id', 'desc');
+        }
+
+        return $query->whereRaw('1 = 0');
+    }
+
+    /**
+     * El paciente solo puede cancelar sus órdenes mientras sigan pendientes.
+     */
+    public function puedeCancelarlaElPaciente(): bool
+    {
+        return $this->estado === 'pendiente';
     }
 
     /**

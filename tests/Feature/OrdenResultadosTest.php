@@ -438,12 +438,104 @@ class OrdenResultadosTest extends TestCase
             'estado' => 'pendiente',
         ]);
 
-        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.edit']));
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view', 'ordenes.edit']));
 
         $this->putJson("/api/orden/{$orden->id}", ['porcentaje_descuento' => 10])
             ->assertOk();
 
         $this->assertEquals(90.00, $orden->fresh()->total_neto);
+    }
+
+    private function createOrdenDe(Paciente $paciente, string $estado): Orden
+    {
+        return Orden::create([
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $this->adminUser->id,
+            'total_bruto' => 10.00,
+            'total_neto' => 10.00,
+            'estado' => $estado,
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function payloadDeOrden(Paciente $paciente): array
+    {
+        $examen = ItemCatalogo::create(['nombre' => 'Glucosa', 'tipo' => 'examen', 'precio' => 8.00, 'activo' => true]);
+
+        return [
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $this->adminUser->id,
+            'total_bruto' => 8.00,
+            'items' => [['id' => $examen->id]],
+        ];
+    }
+
+    public function test_personal_sin_permiso_recibe_403_al_crear_una_orden(): void
+    {
+        $payload = $this->payloadDeOrden($this->createPaciente());
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view']));
+
+        $this->postJson('/api/orden', $payload)->assertForbidden();
+
+        $this->assertDatabaseCount('ordenes', 0);
+    }
+
+    public function test_personal_con_permiso_crea_una_orden(): void
+    {
+        $payload = $this->payloadDeOrden($this->createPaciente());
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.create']));
+
+        $this->postJson('/api/orden', $payload)->assertCreated();
+
+        $this->assertDatabaseCount('ordenes', 1);
+    }
+
+    public function test_paciente_cancela_su_orden_pendiente(): void
+    {
+        $paciente = $this->createPaciente();
+        $orden = $this->createOrdenDe($paciente, 'pendiente');
+        Sanctum::actingAs($paciente->user);
+
+        $this->deleteJson("/api/orden/{$orden->id}")->assertOk();
+
+        $this->assertModelMissing($orden);
+    }
+
+    public function test_paciente_recibe_403_al_eliminar_su_orden_asignada(): void
+    {
+        $paciente = $this->createPaciente();
+        $orden = $this->createOrdenDe($paciente, 'asignada');
+        Sanctum::actingAs($paciente->user);
+
+        $this->deleteJson("/api/orden/{$orden->id}")
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Solo puedes cancelar órdenes pendientes.');
+
+        $this->assertModelExists($orden);
+    }
+
+    public function test_personal_sin_permiso_recibe_403_al_eliminar_una_orden(): void
+    {
+        $orden = $this->createOrdenDe($this->createPaciente(), 'pendiente');
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view']));
+
+        $this->deleteJson("/api/orden/{$orden->id}")->assertForbidden();
+
+        $this->assertModelExists($orden);
+    }
+
+    public function test_usuario_sin_rol_ni_permiso_no_ve_ordenes_ni_reportes(): void
+    {
+        $orden = $this->createOrdenDe($this->createPaciente(), 'validada');
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson('/api/orden')
+            ->assertOk()
+            ->assertJsonPath('total', 0);
+
+        $this->getJson("/api/orden/{$orden->id}/reporte-pdf")->assertNotFound();
     }
 
     public function test_puede_finalizar_orden(): void

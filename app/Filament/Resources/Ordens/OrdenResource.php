@@ -125,7 +125,7 @@ class OrdenResource extends Resource
     public static function getDeleteAuthorizationResponse(Model $record): Response
     {
         if (static::usuarioEsPaciente()) {
-            return $record->estado === 'pendiente'
+            return $record->puedeCancelarlaElPaciente()
                 ? Response::allow()
                 : Response::deny('Solo puedes cancelar órdenes pendientes.');
         }

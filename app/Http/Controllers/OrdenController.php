@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\Ordenes\ObtenerOrdenResource;
 use App\Http\Resources\Ordenes\OrdenDetalleResource;
+use App\Models\Orden;
+use App\Models\User;
 use App\Services\OrdenService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class OrdenController extends Controller implements HasMiddleware
@@ -54,6 +57,10 @@ class OrdenController extends Controller implements HasMiddleware
 
     public function store(Request $request)
     {
+        if (! $request->user()->hasRole('paciente')) {
+            Gate::authorize('ordenes.create');
+        }
+
         try {
             $orden = $this->ordenService->create($request->all(), $request->user());
 
@@ -118,6 +125,8 @@ class OrdenController extends Controller implements HasMiddleware
 
     public function destroy(Request $request, $id)
     {
+        $this->autorizarEliminacion($request->user(), (int) $id);
+
         try {
             $user = $request->user();
             $this->ordenService->destroy((int) $id, $user);
@@ -131,5 +140,21 @@ class OrdenController extends Controller implements HasMiddleware
                 'error' => $th->getMessage(),
             ], 400);
         }
+    }
+
+    /**
+     * El paciente solo cancela sus órdenes pendientes; el personal necesita 'ordenes.delete'.
+     */
+    private function autorizarEliminacion(User $user, int $ordenId): void
+    {
+        if (! $user->hasRole('paciente')) {
+            Gate::authorize('ordenes.delete');
+
+            return;
+        }
+
+        $orden = Orden::query()->forUser($user)->find($ordenId);
+
+        abort_if($orden && ! $orden->puedeCancelarlaElPaciente(), 403, 'Solo puedes cancelar órdenes pendientes.');
     }
 }
