@@ -2,3 +2,17 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+
+/*
+ * Esquinas sutiles (~4px) para tarjetas, secciones, inputs, botones, badges y modales.
+ * Los elementos circulares (avatares, toggles, radios) siguen usando `rounded-full`.
+ */
+@theme {
+    --radius-xs: 0.125rem;
+    --radius-sm: 0.1875rem;
+    --radius-md: 0.25rem;
+    --radius-lg: 0.25rem;
+    --radius-xl: 0.25rem;
+    --radius-2xl: 0.375rem;
+    --radius-3xl: 0.375rem;
+}

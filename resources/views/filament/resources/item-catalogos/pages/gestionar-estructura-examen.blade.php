@@ -15,7 +15,7 @@
                         &bull; Precio: <span class="font-semibold text-emerald-600 dark:text-emerald-400">${{ number_format($record->precio, 2) }}</span>
                     </p>
                 </div>
-                <div class="text-xs text-gray-400 italic">
+                <div class="max-w-md text-xs text-gray-400 italic">
                     Define la jerarquía de secciones, analitos y parámetros clínicos que los técnicos completarán al analizar las muestras.
                 </div>
             </div>
@@ -26,7 +26,7 @@
             $tree = $this->getTree();
         @endphp
 
-        <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-xs p-6">
+        <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-xs p-4 sm:p-6">
             @if($tree->isEmpty())
                 <div class="py-16 text-center space-y-3">
                     <x-filament::icon icon="heroicon-o-square-3-stack-3d" class="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600" />

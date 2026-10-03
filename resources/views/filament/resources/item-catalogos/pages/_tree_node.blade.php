@@ -1,7 +1,7 @@
-<div class="space-y-2 {{ $level > 0 ? 'ml-6 pl-4 border-l-2 border-gray-100 dark:border-gray-800' : '' }}">
-    <div class="flex items-center justify-between p-3 rounded-lg border {{ $node->tipo === 'seccion' ? 'bg-gray-50/75 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700/60' : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700' }} transition-colors">
+<div class="space-y-2 {{ $level > 0 ? 'ml-2 pl-3 sm:ml-6 sm:pl-4 border-l-2 border-gray-100 dark:border-gray-800' : '' }}">
+    <div class="flex items-start justify-between gap-3 p-3 rounded-lg border {{ $node->tipo === 'seccion' ? 'bg-gray-50/75 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700/60' : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700' }} transition-colors">
         
-        <div class="flex items-center gap-3">
+        <div class="flex min-w-0 items-start gap-3">
             @if($node->tipo === 'seccion')
                 <x-filament::icon icon="heroicon-o-folder" class="w-5 h-5 text-sky-500 shrink-0" />
                 <div>
@@ -12,8 +12,8 @@
                 </div>
             @else
                 <x-filament::icon icon="heroicon-o-beaker" class="w-4 h-4 text-emerald-500 shrink-0" />
-                <div>
-                    <div class="flex items-center gap-2">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span class="font-semibold text-sm text-gray-900 dark:text-white">
                             {{ $node->nombre }}
                         </span>
@@ -55,7 +55,7 @@
         </div>
 
         <!-- Acciones del Nodo -->
-        <div class="flex items-center gap-2">
+        <div class="flex shrink-0 items-center gap-2">
             <button
                 type="button"
                 wire:click="eliminarNodo({{ $node->id }})"
