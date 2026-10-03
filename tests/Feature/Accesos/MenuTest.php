@@ -6,6 +6,7 @@ use App\Models\Menu;
 use App\Models\User;
 use Database\Seeders\MenusSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -18,6 +19,13 @@ class MenuTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Salvaguarda estricta: asegurar que la conexión activa sea SQLite en memoria y jamás una BD real
+        $connection = DB::connection();
+        if ($connection->getName() !== 'sqlite' || $connection->getDatabaseName() !== ':memory:') {
+            throw new \RuntimeException('Seguridad: Este test está bloqueado porque no está utilizando SQLite en memoria (:memory:).');
+        }
+
         $this->user = User::factory()->create();
         Sanctum::actingAs($this->user);
     }
