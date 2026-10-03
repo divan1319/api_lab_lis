@@ -9,10 +9,27 @@ use App\Models\Menu;
 use App\Services\MenuService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Log;
 
-class MenuController extends Controller
+class MenuController extends Controller implements HasMiddleware
 {
+    /**
+     * Cada acción requiere el permiso 'menus.*' correspondiente.
+     *
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:menus.view', only: ['index', 'show']),
+            new Middleware('can:menus.create', only: ['store']),
+            new Middleware('can:menus.edit', only: ['update']),
+            new Middleware('can:menus.delete', only: ['destroy']),
+        ];
+    }
+
     public function __construct(private readonly MenuService $menuService) {}
 
     public function index(Request $request): JsonResponse

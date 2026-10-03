@@ -9,10 +9,27 @@ use App\Models\Role;
 use App\Services\RoleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Log;
 
-class RoleController extends Controller
+class RoleController extends Controller implements HasMiddleware
 {
+    /**
+     * Cada acción requiere el permiso 'roles.*' correspondiente.
+     *
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:roles.view', only: ['index', 'show']),
+            new Middleware('can:roles.create', only: ['store']),
+            new Middleware('can:roles.edit', only: ['update']),
+            new Middleware('can:roles.delete', only: ['destroy']),
+        ];
+    }
+
     public function __construct(private readonly RoleService $roleService) {}
 
     public function index(Request $request): JsonResponse

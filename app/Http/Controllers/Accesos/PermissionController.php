@@ -9,10 +9,27 @@ use App\Models\Permission;
 use App\Services\PermissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Log;
 
-class PermissionController extends Controller
+class PermissionController extends Controller implements HasMiddleware
 {
+    /**
+     * Cada acción requiere el permiso 'permisos.*' correspondiente.
+     *
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:permisos.view', only: ['index', 'show']),
+            new Middleware('can:permisos.create', only: ['store']),
+            new Middleware('can:permisos.edit', only: ['update']),
+            new Middleware('can:permisos.delete', only: ['destroy']),
+        ];
+    }
+
     public function __construct(private readonly PermissionService $permissionService) {}
 
     public function index(Request $request): JsonResponse

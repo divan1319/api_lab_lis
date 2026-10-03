@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PermissionTest extends TestCase
@@ -19,7 +20,7 @@ class PermissionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->create();
+        $this->user = $this->createUserWithPermissions(['permisos.view', 'permisos.create', 'permisos.edit', 'permisos.delete']);
         Sanctum::actingAs($this->user);
     }
 
@@ -126,5 +127,29 @@ class PermissionTest extends TestCase
 
         $response->assertStatus(200);
         $this->assertSoftDeleted('permissions', ['id' => $perm->id]);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function permissionRoutes(): array
+    {
+        return [
+            'index' => ['getJson', '/api/accesos/permisos'],
+            'show' => ['getJson', '/api/accesos/permisos/{permiso}'],
+            'store' => ['postJson', '/api/accesos/permisos'],
+            'update' => ['putJson', '/api/accesos/permisos/{permiso}'],
+            'destroy' => ['deleteJson', '/api/accesos/permisos/{permiso}'],
+        ];
+    }
+
+    #[DataProvider('permissionRoutes')]
+    public function test_user_without_permisos_permissions_gets_403(string $method, string $uri): void
+    {
+        $permiso = Permission::create(['name' => 'Ver Reportes', 'slug' => 'reportes.ver']);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->{$method}(str_replace('{permiso}', (string) $permiso->id, $uri))
+            ->assertForbidden();
     }
 }

@@ -7,12 +7,25 @@ use App\Http\Requests\Accesos\AssignRoleRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class UserRoleController extends Controller
+class UserRoleController extends Controller implements HasMiddleware
 {
+    /**
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:usuarios.view', only: ['index']),
+            new Middleware('can:usuarios.assign-roles', only: ['update']),
+        ];
+    }
+
     public function index(Request $request): JsonResponse
     {
         try {

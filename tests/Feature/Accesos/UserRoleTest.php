@@ -18,7 +18,7 @@ class UserRoleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->create();
+        $this->user = $this->createUserWithPermissions(['usuarios.view', 'usuarios.assign-roles']);
         Sanctum::actingAs($this->user);
     }
 
@@ -82,5 +82,25 @@ class UserRoleTest extends TestCase
         ]);
 
         $response->assertStatus(422)->assertJsonValidationErrors(['role_ids.0']);
+    }
+
+    public function test_user_without_permissions_gets_403_when_listing_users(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson('/api/accesos/usuarios')->assertForbidden();
+    }
+
+    public function test_user_without_permissions_cannot_assign_themselves_the_admin_role(): void
+    {
+        $adminRole = Role::create(['name' => 'Admin', 'slug' => 'admin']);
+        $paciente = User::factory()->create();
+        Sanctum::actingAs($paciente);
+
+        $this->putJson("/api/accesos/usuarios/{$paciente->id}/roles", [
+            'role_ids' => [$adminRole->id],
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('role_user', ['user_id' => $paciente->id, 'role_id' => $adminRole->id]);
     }
 }

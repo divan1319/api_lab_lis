@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class RoleTest extends TestCase
@@ -20,7 +21,7 @@ class RoleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->create();
+        $this->user = $this->createUserWithPermissions(['roles.view', 'roles.create', 'roles.edit', 'roles.delete']);
     }
 
     public function test_unauthenticated_user_gets_401(): void
@@ -159,5 +160,29 @@ class RoleTest extends TestCase
 
         $response->assertStatus(200);
         $this->assertSoftDeleted('roles', ['id' => $role->id]);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function roleRoutes(): array
+    {
+        return [
+            'index' => ['getJson', '/api/accesos/roles'],
+            'show' => ['getJson', '/api/accesos/roles/{role}'],
+            'store' => ['postJson', '/api/accesos/roles'],
+            'update' => ['putJson', '/api/accesos/roles/{role}'],
+            'destroy' => ['deleteJson', '/api/accesos/roles/{role}'],
+        ];
+    }
+
+    #[DataProvider('roleRoutes')]
+    public function test_user_without_roles_permissions_gets_403(string $method, string $uri): void
+    {
+        $role = Role::create(['name' => 'Editor', 'slug' => 'editor']);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->{$method}(str_replace('{role}', (string) $role->id, $uri))
+            ->assertForbidden();
     }
 }

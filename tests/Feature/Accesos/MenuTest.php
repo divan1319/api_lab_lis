@@ -8,6 +8,7 @@ use Database\Seeders\MenusSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class MenuTest extends TestCase
@@ -26,7 +27,7 @@ class MenuTest extends TestCase
             throw new \RuntimeException('Seguridad: Este test está bloqueado porque no está utilizando SQLite en memoria (:memory:).');
         }
 
-        $this->user = User::factory()->create();
+        $this->user = $this->createUserWithPermissions(['menus.view', 'menus.create', 'menus.edit', 'menus.delete']);
         Sanctum::actingAs($this->user);
     }
 
@@ -171,5 +172,29 @@ class MenuTest extends TestCase
 
         // Asegurar que el menú obsoleto 'cliente' no exista
         $this->assertDatabaseMissing('menus', ['slug' => 'cliente']);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function menuRoutes(): array
+    {
+        return [
+            'index' => ['getJson', '/api/accesos/menus'],
+            'show' => ['getJson', '/api/accesos/menus/{menu}'],
+            'store' => ['postJson', '/api/accesos/menus'],
+            'update' => ['putJson', '/api/accesos/menus/{menu}'],
+            'destroy' => ['deleteJson', '/api/accesos/menus/{menu}'],
+        ];
+    }
+
+    #[DataProvider('menuRoutes')]
+    public function test_user_without_menus_permissions_gets_403(string $method, string $uri): void
+    {
+        $menu = Menu::create(['name' => 'Reportes', 'slug' => 'reportes', 'type' => 'link']);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->{$method}(str_replace('{menu}', (string) $menu->id, $uri))
+            ->assertForbidden();
     }
 }
