@@ -57,6 +57,7 @@ class CapturarResultados extends Page
         $this->puedeValidar = ! $esPaciente && Gate::allows('resultados.validate');
 
         abort_if($esPaciente && ! $this->record->tieneResultadosValidados(), 403);
+        abort_unless($esPaciente || Orden::personalPuedeVerResultados($user), 403);
 
         // Auto-seleccionar el primer examen de la orden
         $primerExamen = $this->obtenerPrimerExamen();
@@ -257,6 +258,7 @@ class CapturarResultados extends Page
                 ->label('Descargar Reporte PDF')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
+                ->visible(fn (): bool => OrdenResource::usuarioEsPaciente() || Gate::allows('ordenes.download-report'))
                 ->action(function () {
                     try {
                         /** @var User|null $user */

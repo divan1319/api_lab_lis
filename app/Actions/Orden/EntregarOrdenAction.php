@@ -25,7 +25,7 @@ class EntregarOrdenAction
      */
     public function execute(Orden $orden, array $data): Orden
     {
-        if (! $this->shouldExecute($data)) {
+        if (! self::shouldExecute($data)) {
             return $orden;
         }
 
@@ -52,7 +52,7 @@ class EntregarOrdenAction
      *
      * @param  array<string, mixed>  $data
      */
-    private function shouldExecute(array $data): bool
+    public static function shouldExecute(array $data): bool
     {
         return (isset($data['estado']) && strtolower((string) $data['estado']) === 'entregada')
             || ! empty($data['entregar']);

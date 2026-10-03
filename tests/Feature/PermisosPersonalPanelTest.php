@@ -6,6 +6,9 @@ use App\Filament\Resources\ItemCatalogos\Pages\GestionarEstructuraExamen;
 use App\Filament\Resources\Ordens\Pages\CapturarResultados;
 use App\Filament\Resources\Ordens\Pages\ListOrdens;
 use App\Filament\Resources\Pacientes\Pages\EditPaciente;
+use App\Filament\Resources\Roles\Pages\EditRole;
+use App\Filament\Resources\Roles\RelationManagers\MenusRelationManager;
+use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Models\EstructuraExamen;
 use App\Models\ItemCatalogo;
 use App\Models\Orden;
@@ -261,5 +264,100 @@ class PermisosPersonalPanelTest extends TestCase
             ->assertForbidden();
 
         $this->assertDatabaseCount('resultados', 0);
+    }
+
+    public function test_secretaria_sin_permisos_granulares_no_ve_asignar_entregar_ni_pdf(): void
+    {
+        Role::where('slug', 'secretaria')->first()->permissions()->detach(
+            Permission::whereIn('slug', ['ordenes.assign-technician', 'ordenes.deliver', 'ordenes.download-report'])->pluck('id')
+        );
+        $pendiente = $this->createOrden('pendiente');
+        $validada = $this->createOrden('validada');
+
+        $this->actingAs($this->createUsuarioConRol('secretaria'));
+
+        Livewire::test(ListOrdens::class)
+            ->assertActionVisible(TestAction::make('edit')->table($pendiente))
+            ->assertActionHidden(TestAction::make('asignarTecnico')->table($pendiente))
+            ->assertActionHidden(TestAction::make('entregarCobro')->table($validada))
+            ->assertActionHidden(TestAction::make('descargarPdf')->table($validada));
+    }
+
+    public function test_tecnico_sin_permisos_de_resultados_no_accede_a_ellos(): void
+    {
+        Role::where('slug', 'tecnico')->first()->permissions()->detach(
+            Permission::whereIn('slug', ['resultados.view', 'resultados.capture'])->pluck('id')
+        );
+        $tecnico = $this->createUsuarioConRol('tecnico');
+        $orden = $this->createOrden('asignada', $tecnico);
+
+        $this->actingAs($tecnico);
+
+        Livewire::test(ListOrdens::class)
+            ->assertActionHidden(TestAction::make('capturarResultados')->table($orden));
+
+        $this->get("/dashboard/ordens/{$orden->id}/resultados")->assertForbidden();
+    }
+
+    /**
+     * @param  array<int, string>  $permisoSlugs
+     */
+    private function darPermisosAlRol(string $rolSlug, array $permisoSlugs): void
+    {
+        $this->seed(PermissionsSeeder::class);
+
+        Role::where('slug', $rolSlug)->first()->permissions()->syncWithoutDetaching(
+            Permission::whereIn('slug', $permisoSlugs)->pluck('id')
+        );
+    }
+
+    public function test_las_categorias_usan_su_propio_permiso(): void
+    {
+        Role::where('slug', 'secretaria')->first()->permissions()->detach(
+            Permission::where('slug', 'categorias.view')->pluck('id')
+        );
+
+        $this->actingAs($this->createUsuarioConRol('secretaria'));
+
+        $this->get('/dashboard/item-catalogos')->assertOk();
+        $this->get('/dashboard/categoria-item-catalogos')->assertForbidden();
+    }
+
+    public function test_un_modulo_de_accesos_se_habilita_con_su_permiso(): void
+    {
+        $this->darPermisosAlRol('secretaria', ['roles.view']);
+
+        $this->actingAs($this->createUsuarioConRol('secretaria'));
+
+        $this->get('/dashboard/roles')->assertOk();
+        $this->get('/dashboard/roles/create')->assertForbidden();
+        $this->get('/dashboard/permissions')->assertForbidden();
+    }
+
+    public function test_el_campo_de_roles_del_usuario_requiere_asignar_roles(): void
+    {
+        $this->darPermisosAlRol('secretaria', ['usuarios.view', 'usuarios.create']);
+        $this->actingAs($this->createUsuarioConRol('secretaria'));
+
+        Livewire::test(CreateUser::class)->assertFormFieldHidden('roles');
+
+        $this->darPermisosAlRol('secretaria', ['usuarios.assign-roles']);
+
+        Livewire::test(CreateUser::class)->assertFormFieldVisible('roles');
+    }
+
+    public function test_vincular_menus_a_un_rol_requiere_editar_roles(): void
+    {
+        $rol = Role::where('slug', 'tecnico')->first();
+        $this->darPermisosAlRol('secretaria', ['roles.view']);
+        $this->actingAs($this->createUsuarioConRol('secretaria'));
+
+        Livewire::test(MenusRelationManager::class, ['ownerRecord' => $rol, 'pageClass' => EditRole::class])
+            ->assertActionHidden(TestAction::make('attach')->table());
+
+        $this->darPermisosAlRol('secretaria', ['roles.edit']);
+
+        Livewire::test(MenusRelationManager::class, ['ownerRecord' => $rol, 'pageClass' => EditRole::class])
+            ->assertActionVisible(TestAction::make('attach')->table());
     }
 }

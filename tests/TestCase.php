@@ -17,9 +17,10 @@ abstract class TestCase extends BaseTestCase
      */
     protected function createUserWithPermissions(array $permisoSlugs): User
     {
+        $sufijo = Str::lower(Str::random(8));
         $rol = Role::create([
-            'name' => 'Rol de prueba',
-            'slug' => 'rol-prueba-'.Str::lower(Str::random(8)),
+            'name' => "Rol de prueba {$sufijo}",
+            'slug' => "rol-prueba-{$sufijo}",
             'is_active' => true,
         ]);
 

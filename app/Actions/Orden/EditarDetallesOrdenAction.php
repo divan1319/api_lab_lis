@@ -33,7 +33,7 @@ class EditarDetallesOrdenAction
      */
     public function execute(Orden $orden, array $data, ?User $user = null): Orden
     {
-        if (! $this->shouldExecute($data)) {
+        if (! self::shouldExecute($data)) {
             return $orden;
         }
 
@@ -51,7 +51,7 @@ class EditarDetallesOrdenAction
      *
      * @param  array<string, mixed>  $data  Payload de actualización.
      */
-    private function shouldExecute(array $data): bool
+    public static function shouldExecute(array $data): bool
     {
         if (isset($data['estado']) && strtolower((string) $data['estado']) === 'entregada') {
             return false;

@@ -6,6 +6,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Gate;
 
 class UserForm
 {
@@ -45,7 +46,8 @@ class UserForm
                             ->relationship('roles', 'name')
                             ->multiple()
                             ->preload()
-                            ->required(),
+                            ->required()
+                            ->visible(fn (): bool => Gate::allows('usuarios.assign-roles')),
                     ]),
             ]);
     }

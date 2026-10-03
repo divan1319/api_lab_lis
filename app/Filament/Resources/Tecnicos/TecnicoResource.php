@@ -8,16 +8,20 @@ use App\Filament\Resources\Tecnicos\Pages\ListTecnicos;
 use App\Filament\Resources\Tecnicos\Schemas\TecnicoForm;
 use App\Filament\Resources\Tecnicos\Tables\TecnicosTable;
 use App\Models\User;
+use App\Traits\AuthorizesWithPermissions;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class TecnicoResource extends Resource
 {
+    use AuthorizesWithPermissions;
+
     protected static ?string $model = User::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBeaker;
@@ -32,12 +36,9 @@ class TecnicoResource extends Resource
 
     protected static ?string $slug = 'tecnicos';
 
-    public static function canViewAny(): bool
+    protected static function getPermissionPrefixes(?Model $record = null): array
     {
-        /** @var User|null $user */
-        $user = auth()->user();
-
-        return $user ? $user->hasRole('admin') : false;
+        return ['tecnicos'];
     }
 
     public static function getEloquentQuery(): Builder

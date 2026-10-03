@@ -35,10 +35,20 @@ class PermissionsSeeder extends Seeder
             ['name' => 'Editar orden', 'slug' => 'ordenes.edit', 'group' => 'Ordenes'],
             ['name' => 'Eliminar orden', 'slug' => 'ordenes.delete', 'group' => 'Ordenes'],
             ['name' => 'Ver orden', 'slug' => 'ordenes.view', 'group' => 'Ordenes'],
+            ['name' => 'Asignar técnico a orden', 'slug' => 'ordenes.assign-technician', 'group' => 'Ordenes'],
+            ['name' => 'Entregar y cobrar orden', 'slug' => 'ordenes.deliver', 'group' => 'Ordenes'],
+            ['name' => 'Descargar reporte PDF', 'slug' => 'ordenes.download-report', 'group' => 'Ordenes'],
 
             // ── Resultados ────────────────────────────────────────────
+            ['name' => 'Ver resultados', 'slug' => 'resultados.view', 'group' => 'Resultados'],
             ['name' => 'Capturar resultados', 'slug' => 'resultados.capture', 'group' => 'Resultados'],
             ['name' => 'Validar resultados', 'slug' => 'resultados.validate', 'group' => 'Resultados'],
+
+            // ── Categorías del catálogo ───────────────────────────────
+            ['name' => 'Crear categoría', 'slug' => 'categorias.create', 'group' => 'Categorias'],
+            ['name' => 'Editar categoría', 'slug' => 'categorias.edit', 'group' => 'Categorias'],
+            ['name' => 'Eliminar categoría', 'slug' => 'categorias.delete', 'group' => 'Categorias'],
+            ['name' => 'Ver categoría', 'slug' => 'categorias.view', 'group' => 'Categorias'],
 
             // ── Técnicos ──────────────────────────────────────────────
             ['name' => 'Crear técnico', 'slug' => 'tecnicos.create', 'group' => 'Tecnicos'],
@@ -77,6 +87,9 @@ class PermissionsSeeder extends Seeder
             ['name' => 'Ver menú', 'slug' => 'menus.view', 'group' => 'Accesos'],
 
             // ── Accesos — Usuarios/Roles ──────────────────────────────
+            ['name' => 'Crear usuario', 'slug' => 'usuarios.create', 'group' => 'Accesos'],
+            ['name' => 'Editar usuario', 'slug' => 'usuarios.edit', 'group' => 'Accesos'],
+            ['name' => 'Eliminar usuario', 'slug' => 'usuarios.delete', 'group' => 'Accesos'],
             ['name' => 'Asignar roles a usuario', 'slug' => 'usuarios.assign-roles', 'group' => 'Accesos'],
             ['name' => 'Ver usuarios y roles', 'slug' => 'usuarios.view', 'group' => 'Accesos'],
         ];

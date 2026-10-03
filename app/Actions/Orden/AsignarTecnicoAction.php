@@ -24,7 +24,7 @@ class AsignarTecnicoAction
      */
     public function execute(Orden $orden, array $data): Orden
     {
-        if (! array_key_exists('tecnico_id', $data)) {
+        if (! self::shouldExecute($data)) {
             return $orden;
         }
 
@@ -38,5 +38,15 @@ class AsignarTecnicoAction
         }
 
         return $orden;
+    }
+
+    /**
+     * Determina si el payload solicita asignar o desasignar el técnico.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function shouldExecute(array $data): bool
+    {
+        return array_key_exists('tecnico_id', $data);
     }
 }

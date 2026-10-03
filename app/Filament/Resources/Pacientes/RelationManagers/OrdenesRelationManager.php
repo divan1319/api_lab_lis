@@ -15,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 
 class OrdenesRelationManager extends RelationManager
 {
@@ -37,7 +38,11 @@ class OrdenesRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
+        /** @var User $user */
+        $user = auth()->user();
         $esPaciente = OrdenResource::usuarioEsPaciente();
+        $personalPuedeVerResultados = Orden::personalPuedeVerResultados($user);
+        $puedeDescargarReporte = Gate::allows('ordenes.download-report');
 
         return $table
             ->modifyQueryUsing(function (Builder $query): void {
@@ -96,14 +101,14 @@ class OrdenesRelationManager extends RelationManager
                     ->label($esPaciente ? 'Ver Resultados' : 'Resultados')
                     ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                     ->color('primary')
-                    ->visible(fn (Orden $record): bool => ! $esPaciente || $record->tieneResultadosValidados())
+                    ->visible(fn (Orden $record): bool => $esPaciente ? $record->tieneResultadosValidados() : $personalPuedeVerResultados)
                     ->url(fn (Orden $record): string => route('filament.dashboard.resources.ordens.resultados', ['record' => $record])),
 
                 Action::make('descargarPdf')
                     ->label('Descargar PDF')
                     ->icon(Heroicon::OutlinedArrowDownTray)
                     ->color('gray')
-                    ->visible(fn (Orden $record): bool => ! $esPaciente || $record->tieneResultadosValidados())
+                    ->visible(fn (Orden $record): bool => $esPaciente ? $record->tieneResultadosValidados() : $puedeDescargarReporte)
                     ->action(function (Orden $record) {
                         try {
                             /** @var User|null $user */

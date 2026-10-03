@@ -8,16 +8,20 @@ use App\Filament\Resources\Secretarias\Pages\ListSecretarias;
 use App\Filament\Resources\Secretarias\Schemas\SecretariaForm;
 use App\Filament\Resources\Secretarias\Tables\SecretariasTable;
 use App\Models\User;
+use App\Traits\AuthorizesWithPermissions;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class SecretariaResource extends Resource
 {
+    use AuthorizesWithPermissions;
+
     protected static ?string $model = User::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
@@ -32,12 +36,9 @@ class SecretariaResource extends Resource
 
     protected static ?string $slug = 'secretarias';
 
-    public static function canViewAny(): bool
+    protected static function getPermissionPrefixes(?Model $record = null): array
     {
-        /** @var User|null $user */
-        $user = auth()->user();
-
-        return $user ? $user->hasRole('admin') : false;
+        return ['secretarias'];
     }
 
     public static function getEloquentQuery(): Builder

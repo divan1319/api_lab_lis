@@ -9,16 +9,19 @@ use App\Filament\Resources\Roles\RelationManagers\MenusRelationManager;
 use App\Filament\Resources\Roles\Schemas\RoleForm;
 use App\Filament\Resources\Roles\Tables\RolesTable;
 use App\Models\Role;
-use App\Models\User;
+use App\Traits\AuthorizesWithPermissions;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class RoleResource extends Resource
 {
+    use AuthorizesWithPermissions;
+
     protected static ?string $model = Role::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
@@ -31,12 +34,9 @@ class RoleResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Roles y Permisos';
 
-    public static function canViewAny(): bool
+    protected static function getPermissionPrefixes(?Model $record = null): array
     {
-        /** @var User|null $user */
-        $user = auth()->user();
-
-        return $user ? $user->hasRole('admin') : false;
+        return ['roles'];
     }
 
     public static function form(Schema $schema): Schema

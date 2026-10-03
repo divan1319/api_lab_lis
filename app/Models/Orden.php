@@ -86,6 +86,15 @@ class Orden extends Model
     }
 
     /**
+     * El personal consulta resultados con 'resultados.view' o 'resultados.capture' (capturar implica consultar).
+     * El paciente no usa permisos: solo ve los de sus órdenes validadas (ver tieneResultadosValidados()).
+     */
+    public static function personalPuedeVerResultados(User $user): bool
+    {
+        return Gate::forUser($user)->any(['resultados.view', 'resultados.capture']);
+    }
+
+    /**
      * El paciente solo puede cancelar sus órdenes mientras sigan pendientes.
      */
     public function puedeCancelarlaElPaciente(): bool

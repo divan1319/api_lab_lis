@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Roles\RelationManagers;
 
+use App\Filament\Resources\Roles\RoleResource;
 use Filament\Actions\AttachAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DetachAction;
@@ -11,12 +12,21 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class MenusRelationManager extends RelationManager
 {
     protected static string $relationship = 'menus';
 
     protected static ?string $title = 'Menús Asignados al Rol';
+
+    /**
+     * Visible para quien pueda ver roles; vincular o desvincular menús exige 'roles.edit' (ver las acciones).
+     */
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return RoleResource::canViewAny();
+    }
 
     public function form(Schema $schema): Schema
     {
@@ -58,14 +68,17 @@ class MenusRelationManager extends RelationManager
             ->defaultSort('sort_order')
             ->headerActions([
                 AttachAction::make()
+                    ->authorize('roles.edit')
                     ->preloadRecordSelect(),
             ])
             ->recordActions([
-                DetachAction::make(),
+                DetachAction::make()
+                    ->authorize('roles.edit'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DetachBulkAction::make(),
+                    DetachBulkAction::make()
+                        ->authorize('roles.edit'),
                 ]),
             ]);
     }

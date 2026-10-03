@@ -535,7 +535,74 @@ class OrdenResultadosTest extends TestCase
             ->assertOk()
             ->assertJsonPath('total', 0);
 
-        $this->getJson("/api/orden/{$orden->id}/reporte-pdf")->assertNotFound();
+        $this->getJson("/api/orden/{$orden->id}/reporte-pdf")->assertForbidden();
+    }
+
+    public function test_asignar_tecnico_por_api_requiere_su_propio_permiso(): void
+    {
+        $orden = $this->createOrdenDe($this->createPaciente(), 'pendiente');
+        $tecnico = User::factory()->create();
+
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view', 'ordenes.edit']));
+        $this->putJson("/api/orden/{$orden->id}", ['tecnico_id' => $tecnico->id])->assertForbidden();
+        $this->assertNull($orden->fresh()->tecnico_id);
+
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view', 'ordenes.assign-technician']));
+        $this->putJson("/api/orden/{$orden->id}", ['tecnico_id' => $tecnico->id])->assertOk();
+        $this->assertSame($tecnico->id, $orden->fresh()->tecnico_id);
+    }
+
+    public function test_entregar_orden_por_api_requiere_su_propio_permiso(): void
+    {
+        $orden = $this->createOrdenDe($this->createPaciente(), 'validada');
+
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view', 'ordenes.edit']));
+        $this->putJson("/api/orden/{$orden->id}", ['estado' => 'entregada'])->assertForbidden();
+        $this->assertSame('validada', $orden->fresh()->estado);
+
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view', 'ordenes.deliver']));
+        $this->putJson("/api/orden/{$orden->id}", ['estado' => 'entregada'])->assertOk();
+        $this->assertSame('entregada', $orden->fresh()->estado);
+    }
+
+    public function test_personal_necesita_permiso_para_descargar_el_reporte(): void
+    {
+        $orden = $this->createOrdenDe($this->createPaciente(), 'validada');
+
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view']));
+        $this->get("/api/orden/{$orden->id}/reporte-pdf")->assertForbidden();
+
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view', 'ordenes.download-report']));
+        $this->get("/api/orden/{$orden->id}/reporte-pdf")->assertOk();
+    }
+
+    public function test_personal_necesita_permiso_para_ver_la_estructura_de_resultados(): void
+    {
+        ['orden' => $orden, 'parametro' => $parametro] = $this->createOrdenConParametro($this->createPaciente());
+        $uri = "/api/orden/{$orden->id}/examenes/{$parametro->examen_id}/resultados";
+
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view']));
+        $this->getJson($uri)->assertForbidden();
+
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.view', 'resultados.view']));
+        $this->getJson($uri)->assertOk();
+    }
+
+    public function test_paciente_solo_ve_por_api_los_resultados_de_ordenes_validadas(): void
+    {
+        $paciente = $this->createPaciente();
+        ['orden' => $orden, 'parametro' => $parametro] = $this->createOrdenConParametro($paciente);
+        $uri = "/api/orden/{$orden->id}/examenes/{$parametro->examen_id}/resultados";
+
+        Sanctum::actingAs($paciente->user);
+
+        $this->getJson($uri)
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Los resultados aún no han sido validados.');
+
+        $orden->update(['estado' => 'validada']);
+
+        $this->getJson($uri)->assertOk();
     }
 
     public function test_puede_finalizar_orden(): void

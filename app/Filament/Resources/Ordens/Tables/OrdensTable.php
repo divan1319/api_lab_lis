@@ -27,8 +27,12 @@ class OrdensTable
 {
     public static function configure(Table $table): Table
     {
+        /** @var User $user */
+        $user = auth()->user();
         $esPaciente = OrdenResource::usuarioEsPaciente();
         $puedeCapturarResultados = Gate::allows('resultados.capture');
+        $personalPuedeVerResultados = Orden::personalPuedeVerResultados($user);
+        $puedeDescargarReporte = Gate::allows('ordenes.download-report');
 
         return $table
             ->columns([
@@ -143,7 +147,7 @@ class OrdensTable
                     ->unless($esPaciente, fn (Action $action): Action => $action
                         ->iconButton()
                         ->tooltip($puedeCapturarResultados ? 'Capturar resultados' : 'Ver resultados'))
-                    ->visible(fn (Orden $record): bool => ! $esPaciente || $record->tieneResultadosValidados())
+                    ->visible(fn (Orden $record): bool => $esPaciente ? $record->tieneResultadosValidados() : $personalPuedeVerResultados)
                     ->url(fn (Orden $record): string => route('filament.dashboard.resources.ordens.resultados', ['record' => $record])),
 
                 ActionGroup::make([
@@ -151,7 +155,7 @@ class OrdensTable
                         ->label('Asignar Técnico')
                         ->icon(Heroicon::OutlinedUserPlus)
                         ->color('info')
-                        ->authorize('ordenes.edit')
+                        ->authorize('ordenes.assign-technician')
                         ->visible(fn (Orden $record): bool => ! $esPaciente && in_array($record->estado, ['pendiente', 'asignada']))
                         ->schema([
                             Select::make('tecnico_id')
@@ -175,7 +179,7 @@ class OrdensTable
                         ->label('Entregar y Cobrar')
                         ->icon(Heroicon::OutlinedBanknotes)
                         ->color('success')
-                        ->authorize('ordenes.edit')
+                        ->authorize('ordenes.deliver')
                         ->visible(fn (Orden $record): bool => ! $esPaciente && $record->estado === 'validada')
                         ->requiresConfirmation()
                         ->modalHeading('Confirmar Entrega y Cobro Final')
@@ -195,7 +199,7 @@ class OrdensTable
                         ->label('Descargar PDF')
                         ->icon(Heroicon::OutlinedArrowDownTray)
                         ->color('gray')
-                        ->visible(fn (Orden $record): bool => ! $esPaciente || $record->tieneResultadosValidados())
+                        ->visible(fn (Orden $record): bool => $esPaciente ? $record->tieneResultadosValidados() : $puedeDescargarReporte)
                         ->action(function (Orden $record) {
                             try {
                                 /** @var User|null $user */

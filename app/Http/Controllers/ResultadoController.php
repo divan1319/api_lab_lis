@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\GuardarResultadosRequest;
+use App\Models\Orden;
+use App\Models\User;
 use App\Services\OrdenService;
 use App\Services\ResultadoService;
 use Illuminate\Http\JsonResponse;
@@ -20,6 +22,8 @@ class ResultadoController extends Controller
      */
     public function getEstructura(Request $request, int|string $ordenId, int|string $examenId): JsonResponse
     {
+        $this->autorizarLecturaDeResultados($request->user(), (int) $ordenId);
+
         try {
             $user = $request->user();
             $data = $this->ordenService->getEstructuraConResultados(
@@ -60,5 +64,26 @@ class ResultadoController extends Controller
                 'error' => $th->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * El paciente solo ve los resultados de sus órdenes validadas o entregadas; el personal
+     * necesita 'resultados.view' o 'resultados.capture' (capturar implica consultar).
+     */
+    private function autorizarLecturaDeResultados(User $user, int $ordenId): void
+    {
+        if ($user->hasRole('paciente')) {
+            $orden = Orden::query()->forUser($user)->find($ordenId);
+
+            abort_if($orden && ! $orden->tieneResultadosValidados(), 403, 'Los resultados aún no han sido validados.');
+
+            return;
+        }
+
+        abort_unless(
+            Orden::personalPuedeVerResultados($user),
+            403,
+            'No cuentas con los permisos necesarios para realizar esta acción.'
+        );
     }
 }

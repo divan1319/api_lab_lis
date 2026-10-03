@@ -8,16 +8,19 @@ use App\Filament\Resources\Permissions\Pages\ListPermissions;
 use App\Filament\Resources\Permissions\Schemas\PermissionForm;
 use App\Filament\Resources\Permissions\Tables\PermissionsTable;
 use App\Models\Permission;
-use App\Models\User;
+use App\Traits\AuthorizesWithPermissions;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class PermissionResource extends Resource
 {
+    use AuthorizesWithPermissions;
+
     protected static ?string $model = Permission::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
@@ -30,12 +33,9 @@ class PermissionResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Catálogo de Permisos';
 
-    public static function canViewAny(): bool
+    protected static function getPermissionPrefixes(?Model $record = null): array
     {
-        /** @var User|null $user */
-        $user = auth()->user();
-
-        return $user ? $user->hasRole('admin') : false;
+        return ['permisos'];
     }
 
     public static function form(Schema $schema): Schema

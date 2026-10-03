@@ -9,16 +9,19 @@ use App\Filament\Resources\Menus\RelationManagers\RolesRelationManager;
 use App\Filament\Resources\Menus\Schemas\MenuForm;
 use App\Filament\Resources\Menus\Tables\MenusTable;
 use App\Models\Menu;
-use App\Models\User;
+use App\Traits\AuthorizesWithPermissions;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class MenuResource extends Resource
 {
+    use AuthorizesWithPermissions;
+
     protected static ?string $model = Menu::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBars3BottomLeft;
@@ -31,12 +34,9 @@ class MenuResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Menús del Sistema';
 
-    public static function canViewAny(): bool
+    protected static function getPermissionPrefixes(?Model $record = null): array
     {
-        /** @var User|null $user */
-        $user = auth()->user();
-
-        return $user ? $user->hasRole('admin') : false;
+        return ['menus'];
     }
 
     public static function form(Schema $schema): Schema

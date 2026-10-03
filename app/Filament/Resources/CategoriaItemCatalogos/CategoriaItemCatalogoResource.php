@@ -33,12 +33,9 @@ class CategoriaItemCatalogoResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Categorías de Catálogo';
 
-    /**
-     * Las categorías forman parte del catálogo de exámenes, así que usan sus permisos.
-     */
     protected static function getPermissionPrefixes(?Model $record = null): array
     {
-        return ['exams'];
+        return ['categorias'];
     }
 
     public static function form(Schema $schema): Schema

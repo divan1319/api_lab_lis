@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Orden\AsignarTecnicoAction;
+use App\Actions\Orden\EditarDetallesOrdenAction;
+use App\Actions\Orden\EntregarOrdenAction;
 use App\Http\Resources\Ordenes\ObtenerOrdenResource;
 use App\Http\Resources\Ordenes\OrdenDetalleResource;
 use App\Models\Orden;
@@ -16,14 +19,13 @@ use Illuminate\Validation\ValidationException;
 class OrdenController extends Controller implements HasMiddleware
 {
     /**
-     * Editar una orden requiere 'ordenes.edit' y finalizarla 'resultados.validate'.
+     * Finalizar una orden requiere 'resultados.validate'.
      *
      * @return array<int, Middleware>
      */
     public static function middleware(): array
     {
         return [
-            new Middleware('can:ordenes.edit', only: ['update']),
             new Middleware('can:resultados.validate', only: ['finalizar']),
         ];
     }
@@ -72,6 +74,8 @@ class OrdenController extends Controller implements HasMiddleware
 
     public function update(Request $request, $id)
     {
+        $this->autorizarActualizacion($request->all());
+
         try {
             $user = $request->user();
             $orden = $this->ordenService->update((int) $id, $request->all(), $user);
@@ -139,6 +143,25 @@ class OrdenController extends Controller implements HasMiddleware
                 'message' => 'Error al eliminar la orden',
                 'error' => $th->getMessage(),
             ], 400);
+        }
+    }
+
+    /**
+     * Exige el permiso de cada cambio que pide el payload: asignar técnico, entregar y cobrar,
+     * o editar los detalles. Sin un cambio reconocido se exige 'ordenes.edit'.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function autorizarActualizacion(array $data): void
+    {
+        $permisos = array_keys(array_filter([
+            'ordenes.assign-technician' => AsignarTecnicoAction::shouldExecute($data),
+            'ordenes.deliver' => EntregarOrdenAction::shouldExecute($data),
+            'ordenes.edit' => EditarDetallesOrdenAction::shouldExecute($data),
+        ]));
+
+        foreach ($permisos ?: ['ordenes.edit'] as $permiso) {
+            Gate::authorize($permiso);
         }
     }
 
