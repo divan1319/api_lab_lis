@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ItemCatalogo;
+use App\Models\Menu;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -117,5 +118,78 @@ class FilamentPanelAccessTest extends TestCase
         $this->actingAs($admin)
             ->get("/dashboard/item-catalogos/{$perfil->id}/estructura")
             ->assertStatus(404);
+    }
+
+    public function test_admin_can_access_menus_resource(): void
+    {
+        $adminRole = Role::firstOrCreate(
+            ['slug' => 'admin'],
+            [
+                'name' => 'Administrador',
+                'description' => 'Administrador del sistema',
+                'is_active' => true,
+            ]
+        );
+
+        $admin = User::factory()->create();
+        $admin->roles()->sync([$adminRole->id]);
+
+        $this->actingAs($admin)
+            ->get('/dashboard/menus')
+            ->assertStatus(200);
+
+        $this->actingAs($admin)
+            ->get('/dashboard/menus/create')
+            ->assertStatus(200);
+    }
+
+    public function test_non_admin_cannot_access_menus_resource(): void
+    {
+        $tecnicoRole = Role::firstOrCreate(
+            ['slug' => 'tecnico'],
+            [
+                'name' => 'Técnico',
+                'description' => 'Técnico de laboratorio',
+                'is_active' => true,
+            ]
+        );
+
+        $tecnico = User::factory()->create();
+        $tecnico->roles()->sync([$tecnicoRole->id]);
+
+        $this->actingAs($tecnico)
+            ->get('/dashboard/menus')
+            ->assertStatus(403);
+    }
+
+    public function test_can_assign_menu_to_role(): void
+    {
+        $role = Role::firstOrCreate(
+            ['slug' => 'secretaria'],
+            [
+                'name' => 'Secretaria',
+                'description' => 'Recepcionista',
+                'is_active' => true,
+            ]
+        );
+
+        $menu = Menu::create([
+            'name' => 'Pacientes',
+            'slug' => 'pacientes',
+            'route' => '/dashboard/pacientes',
+            'icon' => 'heroicon-o-users',
+            'type' => 'link',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $role->menus()->sync([$menu->id]);
+
+        $this->assertDatabaseHas('menu_role', [
+            'role_id' => $role->id,
+            'menu_id' => $menu->id,
+        ]);
+        $this->assertTrue($role->menus->contains($menu));
+        $this->assertTrue($menu->fresh()->roles->contains($role));
     }
 }

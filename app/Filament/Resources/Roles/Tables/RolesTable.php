@@ -25,6 +25,11 @@ class RolesTable
                     ->badge()
                     ->color('info')
                     ->searchable(),
+                TextColumn::make('menus_count')
+                    ->label('Menús')
+                    ->counts('menus')
+                    ->badge()
+                    ->color('warning'),
                 TextColumn::make('permissions_count')
                     ->label('Permisos')
                     ->counts('permissions')

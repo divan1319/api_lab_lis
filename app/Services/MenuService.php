@@ -12,10 +12,11 @@ class MenuService
     {
         $query = Menu::query()
             ->when($params['search'] ?? null, function ($q, $search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('name', 'ilike', "%{$search}%")
-                        ->orWhere('slug', 'ilike', "%{$search}%")
-                        ->orWhere('route', 'ilike', "%{$search}%");
+                $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $q->where(function ($sub) use ($search, $like) {
+                    $sub->where('name', $like, "%{$search}%")
+                        ->orWhere('slug', $like, "%{$search}%")
+                        ->orWhere('route', $like, "%{$search}%");
                 });
             })
             ->when(isset($params['is_active']), function ($q) use ($params) {

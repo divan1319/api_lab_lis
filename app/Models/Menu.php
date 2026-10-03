@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MenuService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -41,5 +42,16 @@ class Menu extends Model
     public function children()
     {
         return $this->hasMany(Menu::class, 'parent_id')->orderBy('sort_order');
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(function (Menu $menu) {
+            app(MenuService::class)->invalidateAffectedUsersCache($menu);
+        });
+
+        static::deleted(function (Menu $menu) {
+            app(MenuService::class)->invalidateAffectedUsersCache($menu);
+        });
     }
 }

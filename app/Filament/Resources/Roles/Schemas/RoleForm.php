@@ -44,10 +44,30 @@ class RoleForm
                         ]),
                     ]),
 
+                Section::make('Menús Asignados')
+                    ->description('Selecciona los menús del sistema a los que tendrán acceso los usuarios con este rol.')
+                    ->schema([
+                        CheckboxList::make('menus')
+                            ->label('Menús del Sistema')
+                            ->relationship(
+                                name: 'menus',
+                                titleAttribute: 'name',
+                                modifyQueryUsing: fn ($query) => $query->orderBy('parent_id')->orderBy('sort_order')
+                            )
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->parent_id
+                                ? "└─ {$record->name} ({$record->slug})"
+                                : "{$record->name} ({$record->slug})"
+                            )
+                            ->columns(3)
+                            ->searchable()
+                            ->bulkToggleable(),
+                    ]),
+
                 Section::make('Permisos Asignados')
                     ->description('Selecciona los permisos que tendrán los usuarios con este rol.')
                     ->schema([
                         CheckboxList::make('permissions')
+                            ->label('Permisos')
                             ->relationship('permissions', 'name')
                             ->columns(3)
                             ->searchable()
