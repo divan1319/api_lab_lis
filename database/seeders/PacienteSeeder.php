@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Paciente;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -14,16 +15,24 @@ class PacienteSeeder extends Seeder
      */
     public function run(): void
     {
+        $rolPaciente = Role::firstOrCreate(
+            ['slug' => 'paciente'],
+            [
+                'name' => 'Paciente',
+                'description' => 'Paciente del sistema',
+                'is_active' => true,
+            ]
+        );
+
         $email_maria = 'maria.martinez@test.com';
         // crear 2 paciente de prueba
-        $user1 = User::create([
+        $user1 = User::firstOrCreate(['email' => $email_maria], [
             'name' => 'Maria Martinez',
-            'email' => $email_maria,
             'password' => Hash::make('password'),
         ]);
+        $user1->roles()->syncWithoutDetaching([$rolPaciente->id]);
 
-        $paciente1 = Paciente::create([
-            'user_id' => $user1->id,
+        $paciente1 = Paciente::firstOrCreate(['user_id' => $user1->id], [
             'nombres' => 'Maria',
             'apellidos' => 'Martinez',
             'fecha_nacimiento' => '1990-01-01',
@@ -35,14 +44,13 @@ class PacienteSeeder extends Seeder
         ]);
 
         $email_juan = 'juan.perez@test.com';
-        $user2 = User::create([
+        $user2 = User::firstOrCreate(['email' => $email_juan], [
             'name' => 'Juan Perez',
-            'email' => $email_juan,
             'password' => Hash::make('password'),
         ]);
+        $user2->roles()->syncWithoutDetaching([$rolPaciente->id]);
 
-        $paciente2 = Paciente::create([
-            'user_id' => $user2->id,
+        $paciente2 = Paciente::firstOrCreate(['user_id' => $user2->id], [
             'nombres' => 'Juan',
             'apellidos' => 'Perez',
             'fecha_nacimiento' => '1994-05-15',
