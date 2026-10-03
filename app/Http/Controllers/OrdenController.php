@@ -6,11 +6,25 @@ use App\Http\Resources\Ordenes\ObtenerOrdenResource;
 use App\Http\Resources\Ordenes\OrdenDetalleResource;
 use App\Services\OrdenService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Validation\ValidationException;
 
-class OrdenController extends Controller
+class OrdenController extends Controller implements HasMiddleware
 {
+    /**
+     * Editar una orden requiere 'ordenes.edit' y finalizarla 'resultados.validate'.
+     *
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:ordenes.edit', only: ['update']),
+            new Middleware('can:resultados.validate', only: ['finalizar']),
+        ];
+    }
+
     public function __construct(
         private readonly OrdenService $ordenService
     ) {}
@@ -86,8 +100,6 @@ class OrdenController extends Controller
 
     public function finalizar(Request $request, $id)
     {
-        Gate::authorize('resultados.validate');
-
         try {
             $user = $request->user();
             $orden = $this->ordenService->finalizar((int) $id, $user);

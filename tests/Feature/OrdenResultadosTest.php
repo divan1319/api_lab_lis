@@ -408,6 +408,44 @@ class OrdenResultadosTest extends TestCase
         ]);
     }
 
+    public function test_paciente_recibe_403_al_editar_su_orden(): void
+    {
+        $paciente = $this->createPaciente();
+        $orden = Orden::create([
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $this->adminUser->id,
+            'total_bruto' => 100.00,
+            'total_neto' => 100.00,
+            'estado' => 'pendiente',
+        ]);
+
+        Sanctum::actingAs($paciente->user);
+
+        $this->putJson("/api/orden/{$orden->id}", ['porcentaje_descuento' => 100])
+            ->assertForbidden();
+
+        $this->assertEquals(100.00, $orden->fresh()->total_neto);
+    }
+
+    public function test_usuario_con_permiso_de_edicion_aplica_descuento_a_la_orden(): void
+    {
+        $paciente = $this->createPaciente();
+        $orden = Orden::create([
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $this->adminUser->id,
+            'total_bruto' => 100.00,
+            'total_neto' => 100.00,
+            'estado' => 'pendiente',
+        ]);
+
+        Sanctum::actingAs($this->createUserWithPermissions(['ordenes.edit']));
+
+        $this->putJson("/api/orden/{$orden->id}", ['porcentaje_descuento' => 10])
+            ->assertOk();
+
+        $this->assertEquals(90.00, $orden->fresh()->total_neto);
+    }
+
     public function test_puede_finalizar_orden(): void
     {
         Sanctum::actingAs($this->adminUser);
