@@ -14,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 
 /**
@@ -30,10 +31,16 @@ class CapturarResultados extends Page
     public ?int $selectedExamenId = null;
 
     /**
-     * Los pacientes consultan sus resultados sin poder capturarlos ni validarlos.
+     * Los pacientes y quienes no tienen el permiso 'resultados.capture' solo consultan los resultados.
      */
     #[Locked]
     public bool $soloLectura = false;
+
+    /**
+     * Finalizar y validar la orden requiere el permiso 'resultados.validate'.
+     */
+    #[Locked]
+    public bool $puedeValidar = false;
 
     /**
      * @var array<int, mixed>
@@ -45,9 +52,11 @@ class CapturarResultados extends Page
         /** @var User|null $user */
         $user = auth()->user();
         $this->record = app(OrdenService::class)->find((int) $record, $user);
-        $this->soloLectura = (bool) $user?->hasRole('paciente');
+        $esPaciente = (bool) $user?->hasRole('paciente');
+        $this->soloLectura = $esPaciente || Gate::denies('resultados.capture');
+        $this->puedeValidar = ! $esPaciente && Gate::allows('resultados.validate');
 
-        abort_if($this->soloLectura && ! $this->record->tieneResultadosValidados(), 403);
+        abort_if($esPaciente && ! $this->record->tieneResultadosValidados(), 403);
 
         // Auto-seleccionar el primer examen de la orden
         $primerExamen = $this->obtenerPrimerExamen();
@@ -227,7 +236,7 @@ class CapturarResultados extends Page
 
     public function finalizarOrden(): void
     {
-        abort_if($this->soloLectura, 403);
+        abort_unless($this->puedeValidar, 403);
 
         /** @var User|null $user */
         $user = auth()->user();

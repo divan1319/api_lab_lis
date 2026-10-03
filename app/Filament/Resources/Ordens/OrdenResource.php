@@ -10,6 +10,7 @@ use App\Filament\Resources\Ordens\Schemas\OrdenForm;
 use App\Filament\Resources\Ordens\Tables\OrdensTable;
 use App\Models\Orden;
 use App\Models\User;
+use App\Traits\AuthorizesWithPermissions;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -22,6 +23,8 @@ use UnitEnum;
 
 class OrdenResource extends Resource
 {
+    use AuthorizesWithPermissions;
+
     protected static ?string $model = Orden::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
@@ -47,6 +50,14 @@ class OrdenResource extends Resource
         }
 
         return $query;
+    }
+
+    /**
+     * El personal se autoriza con los permisos 'ordenes.*'; el paciente, con las reglas de abajo.
+     */
+    protected static function getPermissionPrefixes(?Model $record = null): array
+    {
+        return ['ordenes'];
     }
 
     /**

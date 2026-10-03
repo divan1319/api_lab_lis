@@ -162,13 +162,15 @@
                             </span>
                         </h3>
 
-                        @unless($soloLectura)
+                        @if(! $soloLectura || $puedeValidar)
                             <div class="flex flex-wrap items-center gap-2">
-                                <x-filament::button wire:click="guardarResultados" color="primary" size="sm" icon="heroicon-o-check">
-                                    Guardar Resultados
-                                </x-filament::button>
+                                @unless($soloLectura)
+                                    <x-filament::button wire:click="guardarResultados" color="primary" size="sm" icon="heroicon-o-check">
+                                        Guardar Resultados
+                                    </x-filament::button>
+                                @endunless
 
-                                @if($record->estado !== 'validada' && $record->estado !== 'entregada')
+                                @if($puedeValidar && $record->estado !== 'validada' && $record->estado !== 'entregada')
                                     <x-filament::button
                                         wire:click="finalizarOrden"
                                         wire:confirm="¿Confirmas que deseas validar y finalizar esta orden? Su estado cambiará a 'Validada'."
@@ -180,7 +182,7 @@
                                     </x-filament::button>
                                 @endif
                             </div>
-                        @endunless
+                        @endif
                     </div>
 
                     <!-- Campos Dinámicos de la Estructura Técnica -->

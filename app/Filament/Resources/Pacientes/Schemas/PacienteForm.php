@@ -71,7 +71,8 @@ class PacienteForm
                             ->revealable()
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->minLength(8)
-                            ->dehydrated(fn (?string $state): bool => filled($state)),
+                            ->dehydrated(fn (?string $state): bool => filled($state))
+                            ->hiddenOn('view'),
                         Toggle::make('activo')
                             ->label('Activo')
                             ->default(true),

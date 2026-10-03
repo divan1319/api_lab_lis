@@ -17,6 +17,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * @property ItemCatalogo $record
@@ -53,6 +54,7 @@ class GestionarEstructuraExamen extends Page
     {
         return [
             Action::make('crearSeccion')
+                ->authorize('nodes.create')
                 ->label('Nueva Sección')
                 ->icon(Heroicon::OutlinedFolderPlus)
                 ->color('primary')
@@ -91,6 +93,7 @@ class GestionarEstructuraExamen extends Page
                 }),
 
             Action::make('crearParametro')
+                ->authorize('nodes.create')
                 ->label('Nuevo Parámetro')
                 ->icon(Heroicon::OutlinedPlusCircle)
                 ->color('success')
@@ -176,6 +179,8 @@ class GestionarEstructuraExamen extends Page
 
     public function eliminarNodo(int $nodeId): void
     {
+        Gate::authorize('nodes.delete');
+
         $node = EstructuraExamen::where('examen_id', $this->record->id)->findOrFail($nodeId);
         $node->delete();
 

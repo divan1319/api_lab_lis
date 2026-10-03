@@ -8,16 +8,19 @@ use App\Filament\Resources\CategoriaItemCatalogos\Pages\ListCategoriaItemCatalog
 use App\Filament\Resources\CategoriaItemCatalogos\Schemas\CategoriaItemCatalogoForm;
 use App\Filament\Resources\CategoriaItemCatalogos\Tables\CategoriaItemCatalogosTable;
 use App\Models\CategoriaItemCatalogo;
-use App\Models\User;
+use App\Traits\AuthorizesWithPermissions;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class CategoriaItemCatalogoResource extends Resource
 {
+    use AuthorizesWithPermissions;
+
     protected static ?string $model = CategoriaItemCatalogo::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
@@ -30,12 +33,12 @@ class CategoriaItemCatalogoResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Categorías de Catálogo';
 
-    public static function canViewAny(): bool
+    /**
+     * Las categorías forman parte del catálogo de exámenes, así que usan sus permisos.
+     */
+    protected static function getPermissionPrefixes(?Model $record = null): array
     {
-        /** @var User|null $user */
-        $user = auth()->user();
-
-        return $user ? ! $user->hasRole('paciente') : false;
+        return ['exams'];
     }
 
     public static function form(Schema $schema): Schema

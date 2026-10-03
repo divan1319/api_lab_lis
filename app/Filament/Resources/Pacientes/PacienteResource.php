@@ -5,20 +5,25 @@ namespace App\Filament\Resources\Pacientes;
 use App\Filament\Resources\Pacientes\Pages\CreatePaciente;
 use App\Filament\Resources\Pacientes\Pages\EditPaciente;
 use App\Filament\Resources\Pacientes\Pages\ListPacientes;
+use App\Filament\Resources\Pacientes\Pages\ViewPaciente;
 use App\Filament\Resources\Pacientes\Schemas\PacienteForm;
 use App\Filament\Resources\Pacientes\Tables\PacientesTable;
 use App\Models\Paciente;
 use App\Models\User;
+use App\Traits\AuthorizesWithPermissions;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class PacienteResource extends Resource
 {
+    use AuthorizesWithPermissions;
+
     protected static ?string $model = Paciente::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
@@ -54,12 +59,9 @@ class PacienteResource extends Resource
         return $query;
     }
 
-    public static function canCreate(): bool
+    protected static function getPermissionPrefixes(?Model $record = null): array
     {
-        /** @var User|null $user */
-        $user = auth()->user();
-
-        return $user ? ! $user->hasRole('paciente') : false;
+        return ['pacientes'];
     }
 
     public static function getRelations(): array
@@ -74,6 +76,7 @@ class PacienteResource extends Resource
         return [
             'index' => ListPacientes::route('/'),
             'create' => CreatePaciente::route('/create'),
+            'view' => ViewPaciente::route('/{record}'),
             'edit' => EditPaciente::route('/{record}/edit'),
         ];
     }

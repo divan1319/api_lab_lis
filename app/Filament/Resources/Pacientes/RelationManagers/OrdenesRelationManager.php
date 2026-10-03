@@ -13,12 +13,22 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class OrdenesRelationManager extends RelationManager
 {
     protected static string $relationship = 'ordenes';
 
     protected static ?string $title = 'Historial de Órdenes y Resultados';
+
+    /**
+     * Se muestra a quien pueda consultar órdenes (permiso 'ordenes.view').
+     */
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return OrdenResource::canViewAny();
+    }
 
     public function form(Schema $schema): Schema
     {
@@ -30,6 +40,12 @@ class OrdenesRelationManager extends RelationManager
         $esPaciente = OrdenResource::usuarioEsPaciente();
 
         return $table
+            ->modifyQueryUsing(function (Builder $query): void {
+                /** @var User|null $user */
+                $user = auth()->user();
+
+                $query->forUser($user);
+            })
             ->recordTitleAttribute('codigo_orden')
             ->columns([
                 TextColumn::make('codigo_orden')

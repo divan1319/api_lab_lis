@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\Pacientes\Tables;
 
+use App\Filament\Resources\Pacientes\PacienteResource;
+use App\Models\Paciente;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -71,6 +74,8 @@ class PacientesTable
                     ->label('Estado Activo'),
             ])
             ->recordActions([
+                ViewAction::make()
+                    ->hidden(fn (Paciente $record): bool => PacienteResource::canEdit($record)),
                 EditAction::make(),
             ])
             ->toolbarActions([

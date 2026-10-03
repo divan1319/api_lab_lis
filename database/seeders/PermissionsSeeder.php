@@ -36,6 +36,10 @@ class PermissionsSeeder extends Seeder
             ['name' => 'Eliminar orden', 'slug' => 'ordenes.delete', 'group' => 'Ordenes'],
             ['name' => 'Ver orden', 'slug' => 'ordenes.view', 'group' => 'Ordenes'],
 
+            // ── Resultados ────────────────────────────────────────────
+            ['name' => 'Capturar resultados', 'slug' => 'resultados.capture', 'group' => 'Resultados'],
+            ['name' => 'Validar resultados', 'slug' => 'resultados.validate', 'group' => 'Resultados'],
+
             // ── Técnicos ──────────────────────────────────────────────
             ['name' => 'Crear técnico', 'slug' => 'tecnicos.create', 'group' => 'Tecnicos'],
             ['name' => 'Editar técnico', 'slug' => 'tecnicos.edit', 'group' => 'Tecnicos'],

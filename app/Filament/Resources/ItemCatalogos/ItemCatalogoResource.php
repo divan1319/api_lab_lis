@@ -9,16 +9,19 @@ use App\Filament\Resources\ItemCatalogos\Pages\ListItemCatalogos;
 use App\Filament\Resources\ItemCatalogos\Schemas\ItemCatalogoForm;
 use App\Filament\Resources\ItemCatalogos\Tables\ItemCatalogosTable;
 use App\Models\ItemCatalogo;
-use App\Models\User;
+use App\Traits\AuthorizesWithPermissions;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class ItemCatalogoResource extends Resource
 {
+    use AuthorizesWithPermissions;
+
     protected static ?string $model = ItemCatalogo::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
@@ -31,12 +34,17 @@ class ItemCatalogoResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Exámenes y Perfiles';
 
-    public static function canViewAny(): bool
+    /**
+     * Los exámenes usan los permisos 'exams.*' y los perfiles 'profiles.*'.
+     * Sin registro (listado, creación) basta con tener el permiso sobre cualquiera de los dos.
+     */
+    protected static function getPermissionPrefixes(?Model $record = null): array
     {
-        /** @var User|null $user */
-        $user = auth()->user();
+        if ($record instanceof ItemCatalogo) {
+            return [$record->tipo === 'perfil' ? 'profiles' : 'exams'];
+        }
 
-        return $user ? ! $user->hasRole('paciente') : false;
+        return ['exams', 'profiles'];
     }
 
     public static function form(Schema $schema): Schema

@@ -55,17 +55,19 @@
         </div>
 
         <!-- Acciones del Nodo -->
-        <div class="flex shrink-0 items-center gap-2">
-            <button
-                type="button"
-                wire:click="eliminarNodo({{ $node->id }})"
-                wire:confirm="¿Estás seguro de que deseas eliminar este nodo? Si es una sección, sus analitos y subsecciones también se eliminarán."
-                class="p-1 rounded-md text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-                title="Eliminar nodo"
-            >
-                <x-filament::icon icon="heroicon-o-trash" class="w-4 h-4" />
-            </button>
-        </div>
+        @can('nodes.delete')
+            <div class="flex shrink-0 items-center gap-2">
+                <button
+                    type="button"
+                    wire:click="eliminarNodo({{ $node->id }})"
+                    wire:confirm="¿Estás seguro de que deseas eliminar este nodo? Si es una sección, sus analitos y subsecciones también se eliminarán."
+                    class="p-1 rounded-md text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                    title="Eliminar nodo"
+                >
+                    <x-filament::icon icon="heroicon-o-trash" class="w-4 h-4" />
+                </button>
+            </div>
+        @endcan
     </div>
 
     <!-- Hijos recursivos -->

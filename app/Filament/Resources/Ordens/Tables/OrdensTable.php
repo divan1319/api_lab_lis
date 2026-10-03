@@ -21,12 +21,14 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class OrdensTable
 {
     public static function configure(Table $table): Table
     {
         $esPaciente = OrdenResource::usuarioEsPaciente();
+        $puedeCapturarResultados = Gate::allows('resultados.capture');
 
         return $table
             ->columns([
@@ -138,7 +140,9 @@ class OrdensTable
                     ->label($esPaciente ? 'Ver Resultados' : 'Resultados')
                     ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                     ->color('primary')
-                    ->unless($esPaciente, fn (Action $action): Action => $action->iconButton()->tooltip('Capturar resultados'))
+                    ->unless($esPaciente, fn (Action $action): Action => $action
+                        ->iconButton()
+                        ->tooltip($puedeCapturarResultados ? 'Capturar resultados' : 'Ver resultados'))
                     ->visible(fn (Orden $record): bool => ! $esPaciente || $record->tieneResultadosValidados())
                     ->url(fn (Orden $record): string => route('filament.dashboard.resources.ordens.resultados', ['record' => $record])),
 
@@ -147,6 +151,7 @@ class OrdensTable
                         ->label('Asignar Técnico')
                         ->icon(Heroicon::OutlinedUserPlus)
                         ->color('info')
+                        ->authorize('ordenes.edit')
                         ->visible(fn (Orden $record): bool => ! $esPaciente && in_array($record->estado, ['pendiente', 'asignada']))
                         ->schema([
                             Select::make('tecnico_id')
@@ -170,6 +175,7 @@ class OrdensTable
                         ->label('Entregar y Cobrar')
                         ->icon(Heroicon::OutlinedBanknotes)
                         ->color('success')
+                        ->authorize('ordenes.edit')
                         ->visible(fn (Orden $record): bool => ! $esPaciente && $record->estado === 'validada')
                         ->requiresConfirmation()
                         ->modalHeading('Confirmar Entrega y Cobro Final')
