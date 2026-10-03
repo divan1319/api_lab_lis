@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ItemCatalogo;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,5 +64,58 @@ class FilamentPanelAccessTest extends TestCase
         $this->actingAs($userWithoutRole)
             ->get('/dashboard')
             ->assertStatus(403);
+    }
+
+    public function test_admin_can_access_gestionar_estructura_examen(): void
+    {
+        $adminRole = Role::firstOrCreate(
+            ['slug' => 'admin'],
+            [
+                'name' => 'Administrador',
+                'description' => 'Administrador del sistema',
+                'is_active' => true,
+            ]
+        );
+
+        $admin = User::factory()->create();
+        $admin->roles()->sync([$adminRole->id]);
+
+        $examen = ItemCatalogo::create([
+            'nombre' => 'Hemograma Completo',
+            'tipo' => 'examen',
+            'precio' => 15.00,
+            'activo' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get("/dashboard/item-catalogos/{$examen->id}/estructura")
+            ->assertStatus(200)
+            ->assertSee('Estructura Técnica: Hemograma Completo');
+    }
+
+    public function test_gestionar_estructura_examen_returns_404_if_not_examen(): void
+    {
+        $adminRole = Role::firstOrCreate(
+            ['slug' => 'admin'],
+            [
+                'name' => 'Administrador',
+                'description' => 'Administrador del sistema',
+                'is_active' => true,
+            ]
+        );
+
+        $admin = User::factory()->create();
+        $admin->roles()->sync([$adminRole->id]);
+
+        $perfil = ItemCatalogo::create([
+            'nombre' => 'Perfil Lipídico',
+            'tipo' => 'perfil',
+            'precio' => 25.00,
+            'activo' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get("/dashboard/item-catalogos/{$perfil->id}/estructura")
+            ->assertStatus(404);
     }
 }

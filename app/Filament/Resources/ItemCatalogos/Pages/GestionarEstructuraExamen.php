@@ -11,21 +11,27 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 
+/**
+ * @property ItemCatalogo $record
+ */
 class GestionarEstructuraExamen extends Page
 {
+    use InteractsWithRecord;
+
     protected static string $resource = ItemCatalogoResource::class;
 
     protected string $view = 'filament.resources.item-catalogos.pages.gestionar-estructura-examen';
 
-    public ItemCatalogo $record;
-
     public function mount(int|string $record): void
     {
-        $this->record = ItemCatalogo::where('tipo', 'examen')->findOrFail($record);
+        $this->record = $this->resolveRecord($record);
+
+        abort_unless($this->record->tipo === 'examen', 404);
     }
 
     public function getTitle(): string
