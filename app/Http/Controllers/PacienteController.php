@@ -10,9 +10,26 @@ use App\Models\Paciente;
 use App\Services\PacienteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class PacienteController extends Controller
+class PacienteController extends Controller implements HasMiddleware
 {
+    /**
+     * Cada acción requiere el permiso 'pacientes.*' correspondiente.
+     *
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:pacientes.view', only: ['index', 'show']),
+            new Middleware('can:pacientes.create', only: ['store']),
+            new Middleware('can:pacientes.edit', only: ['update']),
+            new Middleware('can:pacientes.delete', only: ['destroy']),
+        ];
+    }
+
     public function __construct(
         private readonly PacienteService $pacienteService
     ) {}

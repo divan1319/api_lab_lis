@@ -29,6 +29,7 @@ class RolePermissionsSeeder extends Seeder
             'pacientes.view',
             'pacientes.create',
             'pacientes.edit',
+            'tecnicos.view',
             'exams.view',
             'profiles.view',
         ],

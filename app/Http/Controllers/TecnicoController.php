@@ -9,9 +9,26 @@ use App\Models\User;
 use App\Services\UserByRoleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class TecnicoController extends Controller
+class TecnicoController extends Controller implements HasMiddleware
 {
+    /**
+     * Cada acción requiere el permiso 'tecnicos.*' correspondiente.
+     *
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:tecnicos.view', only: ['index', 'show']),
+            new Middleware('can:tecnicos.create', only: ['store']),
+            new Middleware('can:tecnicos.edit', only: ['update']),
+            new Middleware('can:tecnicos.delete', only: ['destroy']),
+        ];
+    }
+
     public function __construct(
         private readonly UserByRoleService $userByRoleService
     ) {}

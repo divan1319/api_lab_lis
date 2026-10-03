@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\RolePermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class TecnicoControllerTest extends TestCase
@@ -19,7 +22,7 @@ class TecnicoControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->create();
+        $this->user = $this->createUserWithPermissions(['tecnicos.view', 'tecnicos.create', 'tecnicos.edit', 'tecnicos.delete']);
         $this->tecnicoRole = Role::create([
             'name' => 'Tecnico Laboratorio',
             'slug' => 'tecnico',
@@ -276,5 +279,47 @@ class TecnicoControllerTest extends TestCase
 
         $response->assertStatus(204);
         $this->assertDatabaseMissing('users', ['id' => $tecnico->id]);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function tecnicoRoutes(): array
+    {
+        return [
+            'index' => ['getJson', '/api/tecnicos?key=table'],
+            'show' => ['getJson', '/api/tecnicos/{tecnico}'],
+            'store' => ['postJson', '/api/tecnicos'],
+            'update' => ['putJson', '/api/tecnicos/{tecnico}'],
+            'destroy' => ['deleteJson', '/api/tecnicos/{tecnico}'],
+        ];
+    }
+
+    #[DataProvider('tecnicoRoutes')]
+    public function test_user_without_tecnicos_permissions_gets_403(string $method, string $uri): void
+    {
+        $tecnico = $this->createTecnico(['name' => 'Original']);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->{$method}(str_replace('{tecnico}', (string) $tecnico->id, $uri), ['name' => 'Cambiado'])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $tecnico->id, 'name' => 'Original']);
+    }
+
+    public function test_secretaria_with_default_permissions_can_search_technicians(): void
+    {
+        $secretariaRole = Role::firstOrCreate(['slug' => 'secretaria'], ['name' => 'Secretaria', 'is_active' => true]);
+        $this->seed([PermissionsSeeder::class, RolePermissionsSeeder::class]);
+
+        $secretaria = User::factory()->create();
+        $secretaria->roles()->sync([$secretariaRole->id]);
+        $this->createTecnico(['name' => 'Tomás Técnico']);
+
+        Sanctum::actingAs($secretaria);
+
+        $this->getJson('/api/tecnicos?key=search&paginado=false')
+            ->assertOk()
+            ->assertJsonFragment(['nombre_completo' => 'Tomás Técnico']);
     }
 }

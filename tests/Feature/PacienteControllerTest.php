@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PacienteControllerTest extends TestCase
@@ -21,7 +22,7 @@ class PacienteControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->authUser = User::factory()->create();
+        $this->authUser = $this->createUserWithPermissions(['pacientes.view', 'pacientes.create', 'pacientes.edit', 'pacientes.delete']);
         $this->pacienteRole = Role::firstOrCreate(
             ['slug' => 'paciente'],
             [
@@ -372,5 +373,32 @@ class PacienteControllerTest extends TestCase
 
         $this->assertDatabaseMissing('pacientes', ['id' => $paciente->id]);
         $this->assertDatabaseMissing('users', ['id' => $userId]);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function patientRoutes(): array
+    {
+        return [
+            'index' => ['getJson', '/api/pacientes?key=table'],
+            'show' => ['getJson', '/api/pacientes/{paciente}'],
+            'store' => ['postJson', '/api/pacientes'],
+            'update' => ['putJson', '/api/pacientes/{paciente}'],
+            'destroy' => ['deleteJson', '/api/pacientes/{paciente}'],
+        ];
+    }
+
+    #[DataProvider('patientRoutes')]
+    public function test_patient_user_gets_403_on_patient_endpoints(string $method, string $uri): void
+    {
+        $otroPaciente = $this->createPaciente(['dui' => '01111111-1', 'nombres' => 'Original']);
+        $pacienteAutenticado = $this->createPaciente(['dui' => '02222222-2']);
+        Sanctum::actingAs($pacienteAutenticado->user);
+
+        $this->{$method}(str_replace('{paciente}', (string) $otroPaciente->id, $uri), ['nombres' => 'Cambiado'])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('pacientes', ['id' => $otroPaciente->id, 'nombres' => 'Original']);
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class SecretariaControllerTest extends TestCase
@@ -19,7 +20,7 @@ class SecretariaControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->create();
+        $this->user = $this->createUserWithPermissions(['secretarias.view', 'secretarias.create', 'secretarias.edit', 'secretarias.delete']);
         $this->secretariaRole = Role::create([
             'name' => 'Secretaria del Lab',
             'slug' => 'secretaria',
@@ -288,5 +289,31 @@ class SecretariaControllerTest extends TestCase
 
         $response->assertStatus(204);
         $this->assertDatabaseMissing('users', ['id' => $secretaria->id]);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function secretariaRoutes(): array
+    {
+        return [
+            'index' => ['getJson', '/api/secretarias?key=table'],
+            'show' => ['getJson', '/api/secretarias/{secretaria}'],
+            'store' => ['postJson', '/api/secretarias'],
+            'update' => ['putJson', '/api/secretarias/{secretaria}'],
+            'destroy' => ['deleteJson', '/api/secretarias/{secretaria}'],
+        ];
+    }
+
+    #[DataProvider('secretariaRoutes')]
+    public function test_user_without_secretarias_permissions_gets_403(string $method, string $uri): void
+    {
+        $secretaria = $this->createSecretaria(['name' => 'Original']);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->{$method}(str_replace('{secretaria}', (string) $secretaria->id, $uri), ['name' => 'Cambiado'])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $secretaria->id, 'name' => 'Original']);
     }
 }

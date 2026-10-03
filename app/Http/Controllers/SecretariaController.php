@@ -9,9 +9,26 @@ use App\Models\User;
 use App\Services\UserByRoleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class SecretariaController extends Controller
+class SecretariaController extends Controller implements HasMiddleware
 {
+    /**
+     * Cada acción requiere el permiso 'secretarias.*' correspondiente.
+     *
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:secretarias.view', only: ['index', 'show']),
+            new Middleware('can:secretarias.create', only: ['store']),
+            new Middleware('can:secretarias.edit', only: ['update']),
+            new Middleware('can:secretarias.delete', only: ['destroy']),
+        ];
+    }
+
     public function __construct(
         private readonly UserByRoleService $userByRoleService
     ) {}
