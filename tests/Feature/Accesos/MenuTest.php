@@ -4,6 +4,7 @@ namespace Tests\Feature\Accesos;
 
 use App\Models\Menu;
 use App\Models\User;
+use Database\Seeders\MenusSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -140,5 +141,27 @@ class MenuTest extends TestCase
 
         $response->assertStatus(200);
         $this->assertSoftDeleted('menus', ['id' => $menu->id]);
+    }
+
+    public function test_menus_seeder_seeds_all_frontend_menus(): void
+    {
+        $this->seed(MenusSeeder::class);
+
+        $this->assertDatabaseHas('menus', ['slug' => 'dashboard', 'route' => '/dashboard', 'type' => 'link']);
+        $this->assertDatabaseHas('menus', ['slug' => 'ordenes', 'route' => '/dashboard/ordenes', 'type' => 'link']);
+        $this->assertDatabaseHas('menus', ['slug' => 'examenes', 'route' => '/dashboard/examenes', 'type' => 'link']);
+        $this->assertDatabaseHas('menus', ['slug' => 'perfiles', 'route' => '/dashboard/perfiles', 'type' => 'link']);
+        $this->assertDatabaseHas('menus', ['slug' => 'pacientes', 'route' => '/dashboard/pacientes', 'type' => 'link']);
+        $this->assertDatabaseHas('menus', ['slug' => 'tecnicos', 'route' => '/dashboard/tecnicos', 'type' => 'link']);
+        $this->assertDatabaseHas('menus', ['slug' => 'secretarias', 'route' => '/dashboard/secretarias', 'type' => 'link']);
+        $this->assertDatabaseHas('menus', ['slug' => 'perfil', 'route' => '/dashboard/perfil', 'type' => 'dropdown']);
+        $this->assertDatabaseHas('menus', ['slug' => 'accesos', 'route' => '/dashboard/accesos', 'type' => 'dropdown']);
+
+        // Submenús detail
+        $this->assertDatabaseHas('menus', ['slug' => 'ordenes.detalle', 'route' => '/dashboard/ordenes/[id]', 'type' => 'detail']);
+        $this->assertDatabaseHas('menus', ['slug' => 'examenes.estructura', 'route' => '/dashboard/examenes/[id]/estructura', 'type' => 'detail']);
+
+        // Asegurar que el menú obsoleto 'cliente' no exista
+        $this->assertDatabaseMissing('menus', ['slug' => 'cliente']);
     }
 }
