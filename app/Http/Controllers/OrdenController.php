@@ -6,6 +6,7 @@ use App\Http\Resources\Ordenes\ObtenerOrdenResource;
 use App\Http\Resources\Ordenes\OrdenDetalleResource;
 use App\Services\OrdenService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class OrdenController extends Controller
 {
@@ -54,7 +55,7 @@ class OrdenController extends Controller
             $orden = $this->ordenService->update((int) $id, $request->all(), $user);
 
             return response()->json(new OrdenDetalleResource($orden), 200);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return response()->json([
                 'message' => 'Error de validación',
                 'errors' => $e->errors(),
@@ -99,6 +100,7 @@ class OrdenController extends Controller
             ], 500);
         }
     }
+
     public function destroy(Request $request, $id)
     {
         try {

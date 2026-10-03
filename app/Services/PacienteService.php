@@ -34,12 +34,13 @@ class PacienteService
             ->where('activo', true)
             ->when(! empty($params['search']), function ($q) use ($params) {
                 $search = $params['search'];
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('nombres', 'ilike', "%{$search}%")
-                        ->orWhere('apellidos', 'ilike', "%{$search}%")
-                        ->orWhere('dui', 'ilike', "%{$search}%")
-                        ->orWhere('email', 'ilike', "%{$search}%")
-                        ->orWhere('telefono', 'ilike', "%{$search}%");
+                $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $q->where(function ($sub) use ($search, $like) {
+                    $sub->where('nombres', $like, "%{$search}%")
+                        ->orWhere('apellidos', $like, "%{$search}%")
+                        ->orWhere('dui', $like, "%{$search}%")
+                        ->orWhere('email', $like, "%{$search}%")
+                        ->orWhere('telefono', $like, "%{$search}%");
                 });
             })
             ->orderBy('id', 'desc');

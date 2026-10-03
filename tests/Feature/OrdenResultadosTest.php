@@ -333,6 +333,7 @@ class OrdenResultadosTest extends TestCase
 
         $this->assertEquals('validada', $orden->fresh()->estado);
     }
+
     public function test_puede_crear_orden_con_pago_parcial(): void
     {
         Sanctum::actingAs($this->adminUser);

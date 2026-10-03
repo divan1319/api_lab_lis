@@ -28,6 +28,9 @@ class DatabaseSeeder extends Seeder
             PermissionsSeeder::class,
             RolSeeder::class,
             MenusSeeder::class,
+            UserSeeder::class,
+            PacienteSeeder::class,
+            SecretariaSeeder::class
         ]);
 
     }

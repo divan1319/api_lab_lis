@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Filament\Resources\Pacientes\RelationManagers;
+
+use App\Models\Orden;
+use App\Models\User;
+use App\Services\ReporteLaboratorioService;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+
+class OrdenesRelationManager extends RelationManager
+{
+    protected static string $relationship = 'ordenes';
+
+    protected static ?string $title = 'Historial de Órdenes y Resultados';
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([]);
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->recordTitleAttribute('codigo_orden')
+            ->columns([
+                TextColumn::make('codigo_orden')
+                    ->label('Código')
+                    ->fontFamily('mono')
+                    ->weight('bold')
+                    ->copyable()
+                    ->searchable(),
+
+                TextColumn::make('estado')
+                    ->label('Estado')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'pendiente' => 'Pendiente',
+                        'asignada' => 'Asignada',
+                        'en_proceso' => 'En Proceso',
+                        'validada' => 'Validada',
+                        'entregada' => 'Entregada',
+                        'anulada' => 'Anulada',
+                        default => ucfirst($state),
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        'pendiente' => 'gray',
+                        'asignada' => 'info',
+                        'en_proceso' => 'warning',
+                        'validada' => 'success',
+                        'entregada' => 'primary',
+                        'anulada' => 'danger',
+                        default => 'gray',
+                    }),
+
+                TextColumn::make('total_neto')
+                    ->label('Total')
+                    ->money('USD'),
+
+                TextColumn::make('total_pagado')
+                    ->label('Abonado')
+                    ->money('USD'),
+
+                TextColumn::make('created_at')
+                    ->label('Fecha')
+                    ->dateTime('d/m/Y H:i')
+                    ->sortable(),
+            ])
+            ->defaultSort('id', 'desc')
+            ->recordActions([
+                Action::make('resultados')
+                    ->label('Resultados')
+                    ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                    ->color('primary')
+                    ->url(fn (Orden $record): string => route('filament.dashboard.resources.ordens.resultados', ['record' => $record])),
+
+                Action::make('descargarPdf')
+                    ->label('Descargar PDF')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->color('gray')
+                    ->action(function (Orden $record) {
+                        try {
+                            /** @var User|null $user */
+                            $user = auth()->user();
+                            $res = app(ReporteLaboratorioService::class)->generarReportePdf($record->id, $user);
+
+                            return response()->streamDownload(function () use ($res): void {
+                                echo $res['pdf'];
+                            }, $res['filename'], [
+                                'Content-Type' => 'application/pdf',
+                            ]);
+                        } catch (\Throwable $th) {
+                            Notification::make()
+                                ->title('Error al generar PDF: '.$th->getMessage())
+                                ->danger()
+                                ->send();
+                        }
+                    }),
+            ]);
+    }
+}

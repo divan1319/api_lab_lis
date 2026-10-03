@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserByRoleService
@@ -24,9 +25,10 @@ class UserByRoleService
             })
             ->when(! empty($params['search']), function ($q) use ($params) {
                 $searchValue = $params['search'];
-                $q->where(function ($sub) use ($searchValue) {
-                    $sub->where('name', 'ilike', "%{$searchValue}%")
-                        ->orWhere('email', 'ilike', "%{$searchValue}%");
+                $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $q->where(function ($sub) use ($searchValue, $like) {
+                    $sub->where('name', $like, "%{$searchValue}%")
+                        ->orWhere('email', $like, "%{$searchValue}%");
                 });
             })
             ->orderBy('id', 'desc');

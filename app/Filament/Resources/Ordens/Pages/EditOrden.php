@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Filament\Resources\Ordens\Pages;
+
+use App\Filament\Resources\Ordens\OrdenResource;
+use Filament\Actions\DeleteAction;
+use Filament\Resources\Pages\EditRecord;
+
+class EditOrden extends EditRecord
+{
+    protected static string $resource = OrdenResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            DeleteAction::make(),
+        ];
+    }
+}

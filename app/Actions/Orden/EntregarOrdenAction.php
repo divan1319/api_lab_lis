@@ -20,6 +20,7 @@ class EntregarOrdenAction
      * Aplica la entrega y liquidación de pago si el payload lo solicita.
      *
      * @param  array<string, mixed>  $data
+     *
      * @throws \Exception Si la orden no está en estado validada.
      */
     public function execute(Orden $orden, array $data): Orden
