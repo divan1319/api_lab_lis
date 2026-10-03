@@ -20,10 +20,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'telefono',
     'email',
     'direccion',
+    'activo',
 ])]
 class Paciente extends Model
 {
     use HasAudit;
+
+    protected $casts = [
+        'activo' => 'boolean',
+    ];
 
     public function ordenes(): HasMany
     {

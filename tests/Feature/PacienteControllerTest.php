@@ -317,6 +317,44 @@ class PacienteControllerTest extends TestCase
             ->assertJsonPath('email', 'mismo@test.com');
     }
 
+    public function test_update_deactivates_paciente(): void
+    {
+        Sanctum::actingAs($this->authUser);
+
+        $paciente = $this->createPaciente();
+
+        $this->putJson("/api/pacientes/{$paciente->id}", ['activo' => false])
+            ->assertStatus(200)
+            ->assertJsonPath('activo', false);
+
+        $this->assertDatabaseHas('pacientes', [
+            'id' => $paciente->id,
+            'activo' => false,
+        ]);
+    }
+
+    public function test_store_persists_inactive_paciente(): void
+    {
+        Sanctum::actingAs($this->authUser);
+
+        $response = $this->postJson('/api/pacientes', [
+            'nombres' => 'Lucía',
+            'apellidos' => 'Rivas',
+            'fecha_nacimiento' => '1988-07-21',
+            'genero' => 'F',
+            'email' => 'lucia.rivas@test.com',
+            'password' => 'password123',
+            'activo' => false,
+        ]);
+
+        $response->assertStatus(201);
+
+        $this->assertDatabaseHas('pacientes', [
+            'email' => 'lucia.rivas@test.com',
+            'activo' => false,
+        ]);
+    }
+
     // ==========================================
     // DESTROY
     // ==========================================
