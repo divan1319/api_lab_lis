@@ -6,6 +6,7 @@ use App\Factories\ItemCatalogoFactory;
 use App\Models\ItemCatalogo;
 use App\Services\ItemCatalogoService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class ItemCatalogoController extends Controller
@@ -42,6 +43,8 @@ class ItemCatalogoController extends Controller
 
     public function store(Request $request)
     {
+        $this->autorizarPorTipo('create', $request->input('tipo'));
+
         try {
             $data = $request->validate([
                 'categoria_item_catalogo_id' => 'nullable|exists:categoria_item_catalogo,id',
@@ -66,6 +69,8 @@ class ItemCatalogoController extends Controller
 
     public function update(Request $request, ItemCatalogo $item)
     {
+        $this->autorizarPorTipo('edit', $item->tipo);
+
         try {
             $request->validate([
                 'nombre' => 'string|max:150',
@@ -92,6 +97,8 @@ class ItemCatalogoController extends Controller
 
     public function destroy($id)
     {
+        $this->autorizarPorTipo('delete', ItemCatalogo::query()->whereKey($id)->value('tipo'));
+
         try {
             $item = ItemCatalogo::findOrFail($id);
             $item->delete();
@@ -103,5 +110,15 @@ class ItemCatalogoController extends Controller
                 'error' => $th->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Los exámenes usan los permisos 'exams.*' y los perfiles 'profiles.*', igual que en el panel.
+     */
+    private function autorizarPorTipo(string $verbo, ?string $tipo): void
+    {
+        $prefijo = $tipo === 'perfil' ? 'profiles' : 'exams';
+
+        Gate::authorize("{$prefijo}.{$verbo}");
     }
 }

@@ -25,7 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/user', [ProfileController::class, 'update']);
 });
 
-Route::prefix('catalogo')->group(function () {
+Route::middleware('auth:sanctum')->prefix('catalogo')->group(function () {
     // CRUD Comercial
     Route::get('/', [ItemCatalogoController::class, 'index']);
     Route::post('/', [ItemCatalogoController::class, 'store']);

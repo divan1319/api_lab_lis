@@ -9,9 +9,25 @@ use App\Models\ItemCatalogo;
 use App\Services\CatalogoTreeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class CatalogoTreeController extends Controller
+class CatalogoTreeController extends Controller implements HasMiddleware
 {
+    /**
+     * Consultar la estructura solo requiere sesión; modificarla, los permisos 'nodes.*'.
+     *
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:nodes.create', only: ['store']),
+            new Middleware('can:nodes.edit', only: ['update']),
+            new Middleware('can:nodes.delete', only: ['deleteNode']),
+        ];
+    }
+
     public function __construct(private readonly CatalogoTreeService $catalogoTreeService) {}
 
     public function show(Request $request, $id)
