@@ -30,6 +30,7 @@ class MenusRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('name')
                     ->label('Menú')
+                    ->icon(fn ($record) => $record->filament_icon)
                     ->searchable()
                     ->sortable(),
 

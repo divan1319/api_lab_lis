@@ -21,9 +21,15 @@ class MenusTable
                 TextColumn::make('name')
                     ->label('Menú')
                     ->description(fn ($record) => $record->parent ? "Padre: {$record->parent->name}" : null)
-                    ->icon(fn ($record) => $record->icon ?: null)
+                    ->icon(fn ($record) => $record->filament_icon)
                     ->searchable()
                     ->sortable(),
+
+                TextColumn::make('icon')
+                    ->label('Icono')
+                    ->badge()
+                    ->color('gray')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('slug')
                     ->label('Slug')

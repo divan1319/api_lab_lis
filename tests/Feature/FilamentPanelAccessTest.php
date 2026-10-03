@@ -192,4 +192,58 @@ class FilamentPanelAccessTest extends TestCase
         $this->assertTrue($role->menus->contains($menu));
         $this->assertTrue($menu->fresh()->roles->contains($role));
     }
+
+    public function test_menus_with_nuxt_or_arbitrary_icons_render_without_svg_not_found_exception(): void
+    {
+        $adminRole = Role::firstOrCreate(
+            ['slug' => 'admin'],
+            [
+                'name' => 'Administrador',
+                'description' => 'Administrador del sistema',
+                'is_active' => true,
+            ]
+        );
+
+        $admin = User::factory()->create();
+        $admin->roles()->sync([$adminRole->id]);
+
+        // Create menus with Nuxt/Lucide icon, Fluent icon, and unknown icon string
+        Menu::create([
+            'name' => 'Dashboard',
+            'slug' => 'dashboard',
+            'route' => '/dashboard',
+            'icon' => 'i-lucide-house',
+            'type' => 'link',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        Menu::create([
+            'name' => 'Pacientes',
+            'slug' => 'pacientes-test',
+            'route' => '/dashboard/pacientes',
+            'icon' => 'fluent:folder-person-20-filled',
+            'type' => 'link',
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+
+        Menu::create([
+            'name' => 'Custom Unknown Icon',
+            'slug' => 'custom-unknown',
+            'route' => '/dashboard/custom',
+            'icon' => 'non-existent-svg-icon-name',
+            'type' => 'link',
+            'sort_order' => 3,
+            'is_active' => true,
+        ]);
+
+        // Must return 200 without throwing SvgNotFound exception
+        $this->actingAs($admin)
+            ->get('/dashboard/menus')
+            ->assertStatus(200)
+            ->assertSee('Dashboard')
+            ->assertSee('Pacientes')
+            ->assertSee('Custom Unknown Icon');
+    }
 }
