@@ -2,17 +2,19 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class GuardarResultadosRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Capturar resultados requiere el permiso 'resultados.capture'.
      */
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return true;
+        return Gate::inspect('resultados.capture');
     }
 
     /**

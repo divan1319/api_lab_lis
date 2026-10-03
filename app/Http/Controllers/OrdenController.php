@@ -6,6 +6,7 @@ use App\Http\Resources\Ordenes\ObtenerOrdenResource;
 use App\Http\Resources\Ordenes\OrdenDetalleResource;
 use App\Services\OrdenService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class OrdenController extends Controller
@@ -85,6 +86,8 @@ class OrdenController extends Controller
 
     public function finalizar(Request $request, $id)
     {
+        Gate::authorize('resultados.validate');
+
         try {
             $user = $request->user();
             $orden = $this->ordenService->finalizar((int) $id, $user);

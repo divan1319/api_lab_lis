@@ -11,6 +11,8 @@ use App\Models\ParametroConfig;
 use App\Models\Resultado;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\RolePermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -311,6 +313,99 @@ class OrdenResultadosTest extends TestCase
             ],
         ])->assertStatus(422)
             ->assertJsonValidationErrors(['resultados.0.estructura_examen_id']);
+    }
+
+    /**
+     * @return array{orden: Orden, parametro: EstructuraExamen}
+     */
+    private function createOrdenConParametro(Paciente $paciente, ?User $tecnico = null): array
+    {
+        $examen = ItemCatalogo::create([
+            'nombre' => 'Glucosa',
+            'tipo' => 'examen',
+            'precio' => 5.00,
+        ]);
+
+        $parametro = EstructuraExamen::create([
+            'examen_id' => $examen->id,
+            'nombre' => 'Glucosa en Suero',
+            'tipo' => 'parametro',
+            'orden' => 1,
+        ]);
+
+        $orden = Orden::create([
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $this->adminUser->id,
+            'tecnico_id' => $tecnico?->id,
+            'total_neto' => 5.00,
+            'estado' => 'en_proceso',
+        ]);
+
+        return ['orden' => $orden, 'parametro' => $parametro];
+    }
+
+    public function test_paciente_recibe_403_al_guardar_resultados_de_su_orden(): void
+    {
+        $paciente = $this->createPaciente();
+        ['orden' => $orden, 'parametro' => $parametro] = $this->createOrdenConParametro($paciente);
+
+        Sanctum::actingAs($paciente->user);
+
+        $this->postJson("/api/orden/{$orden->id}/resultados", [
+            'resultados' => [
+                ['estructura_examen_id' => $parametro->id, 'valor_resultado' => '90'],
+            ],
+        ])->assertForbidden()
+            ->assertJsonPath('message', 'No cuentas con los permisos necesarios para realizar esta acción.');
+
+        $this->assertDatabaseCount('resultados', 0);
+    }
+
+    public function test_paciente_recibe_403_al_finalizar_su_orden(): void
+    {
+        $paciente = $this->createPaciente();
+        ['orden' => $orden] = $this->createOrdenConParametro($paciente);
+
+        Sanctum::actingAs($paciente->user);
+
+        $this->postJson("/api/orden/{$orden->id}/finalizar")
+            ->assertForbidden()
+            ->assertJsonPath('message', 'No cuentas con los permisos necesarios para realizar esta acción.');
+
+        $this->assertSame('en_proceso', $orden->fresh()->estado);
+    }
+
+    public function test_tecnico_con_permisos_guarda_resultados_y_finaliza_su_orden(): void
+    {
+        $tecnicoRole = Role::firstOrCreate(
+            ['slug' => 'tecnico'],
+            ['name' => 'Técnico', 'is_active' => true]
+        );
+        $this->seed([PermissionsSeeder::class, RolePermissionsSeeder::class]);
+
+        $tecnico = User::factory()->create();
+        $tecnico->roles()->sync([$tecnicoRole->id]);
+
+        ['orden' => $orden, 'parametro' => $parametro] = $this->createOrdenConParametro($this->createPaciente(), $tecnico);
+
+        Sanctum::actingAs($tecnico);
+
+        $this->postJson("/api/orden/{$orden->id}/resultados", [
+            'resultados' => [
+                ['estructura_examen_id' => $parametro->id, 'valor_resultado' => '90'],
+            ],
+        ])->assertOk();
+
+        $this->postJson("/api/orden/{$orden->id}/finalizar")
+            ->assertOk()
+            ->assertJsonPath('orden.estado', 'validada');
+
+        $this->assertDatabaseHas('resultados', [
+            'orden_id' => $orden->id,
+            'estructura_examen_id' => $parametro->id,
+            'valor_resultado' => '90',
+            'validado_por' => $tecnico->id,
+        ]);
     }
 
     public function test_puede_finalizar_orden(): void
