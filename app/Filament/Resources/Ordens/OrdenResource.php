@@ -15,7 +15,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class OrdenResource extends Resource
@@ -45,6 +47,88 @@ class OrdenResource extends Resource
         }
 
         return $query;
+    }
+
+    /**
+     * Indica si el usuario autenticado accede al panel como paciente.
+     */
+    public static function usuarioEsPaciente(): bool
+    {
+        /** @var User|null $user */
+        $user = auth()->user();
+
+        return (bool) $user?->hasRole('paciente');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return static::usuarioEsPaciente() ? 'Mis Órdenes' : parent::getPluralModelLabel();
+    }
+
+    /**
+     * El paciente consulta sus propias órdenes (getEloquentQuery() las limita con forUser()).
+     */
+    public static function getViewAnyAuthorizationResponse(): Response
+    {
+        if (static::usuarioEsPaciente()) {
+            return Response::allow();
+        }
+
+        return parent::getViewAnyAuthorizationResponse();
+    }
+
+    /**
+     * Un paciente solo puede solicitar órdenes si tiene una ficha de paciente activa.
+     */
+    public static function getCreateAuthorizationResponse(): Response
+    {
+        /** @var User|null $user */
+        $user = auth()->user();
+
+        if ($user?->hasRole('paciente')) {
+            return $user->paciente()->where('activo', true)->exists()
+                ? Response::allow()
+                : Response::deny('Necesitas una ficha de paciente activa para solicitar órdenes.');
+        }
+
+        return parent::getCreateAuthorizationResponse();
+    }
+
+    /**
+     * Los pacientes no pueden modificar órdenes; solo el personal del laboratorio.
+     */
+    public static function getEditAuthorizationResponse(Model $record): Response
+    {
+        if (static::usuarioEsPaciente()) {
+            return Response::deny();
+        }
+
+        return parent::getEditAuthorizationResponse($record);
+    }
+
+    /**
+     * Un paciente solo puede cancelar sus órdenes mientras sigan en estado 'pendiente'.
+     *
+     * @param  Orden  $record
+     */
+    public static function getDeleteAuthorizationResponse(Model $record): Response
+    {
+        if (static::usuarioEsPaciente()) {
+            return $record->estado === 'pendiente'
+                ? Response::allow()
+                : Response::deny('Solo puedes cancelar órdenes pendientes.');
+        }
+
+        return parent::getDeleteAuthorizationResponse($record);
+    }
+
+    public static function getDeleteAnyAuthorizationResponse(): Response
+    {
+        if (static::usuarioEsPaciente()) {
+            return Response::deny();
+        }
+
+        return parent::getDeleteAnyAuthorizationResponse();
     }
 
     public static function form(Schema $schema): Schema

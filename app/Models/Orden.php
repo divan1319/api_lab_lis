@@ -79,6 +79,14 @@ class Orden extends Model
         return $query;
     }
 
+    /**
+     * Indica si los resultados ya fueron validados y pueden mostrarse al paciente.
+     */
+    public function tieneResultadosValidados(): bool
+    {
+        return in_array($this->estado, ['validada', 'entregada'], true);
+    }
+
     public function paciente(): BelongsTo
     {
         return $this->belongsTo(Paciente::class, 'paciente_id', 'id');

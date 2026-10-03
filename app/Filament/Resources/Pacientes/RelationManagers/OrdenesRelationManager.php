@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pacientes\RelationManagers;
 
+use App\Filament\Resources\Ordens\OrdenResource;
 use App\Models\Orden;
 use App\Models\User;
 use App\Services\ReporteLaboratorioService;
@@ -26,6 +27,8 @@ class OrdenesRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
+        $esPaciente = OrdenResource::usuarioEsPaciente();
+
         return $table
             ->recordTitleAttribute('codigo_orden')
             ->columns([
@@ -74,15 +77,17 @@ class OrdenesRelationManager extends RelationManager
             ->defaultSort('id', 'desc')
             ->recordActions([
                 Action::make('resultados')
-                    ->label('Resultados')
+                    ->label($esPaciente ? 'Ver Resultados' : 'Resultados')
                     ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                     ->color('primary')
+                    ->visible(fn (Orden $record): bool => ! $esPaciente || $record->tieneResultadosValidados())
                     ->url(fn (Orden $record): string => route('filament.dashboard.resources.ordens.resultados', ['record' => $record])),
 
                 Action::make('descargarPdf')
                     ->label('Descargar PDF')
                     ->icon(Heroicon::OutlinedArrowDownTray)
                     ->color('gray')
+                    ->visible(fn (Orden $record): bool => ! $esPaciente || $record->tieneResultadosValidados())
                     ->action(function (Orden $record) {
                         try {
                             /** @var User|null $user */

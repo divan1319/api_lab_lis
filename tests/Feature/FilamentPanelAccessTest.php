@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\ItemCatalogo;
 use App\Models\Menu;
+use App\Models\Orden;
+use App\Models\Paciente;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -118,6 +120,41 @@ class FilamentPanelAccessTest extends TestCase
         $this->actingAs($admin)
             ->get("/dashboard/item-catalogos/{$perfil->id}/estructura")
             ->assertStatus(404);
+    }
+
+    public function test_admin_can_access_capturar_resultados_of_an_orden(): void
+    {
+        $adminRole = Role::firstOrCreate(
+            ['slug' => 'admin'],
+            [
+                'name' => 'Administrador',
+                'description' => 'Administrador del sistema',
+                'is_active' => true,
+            ]
+        );
+
+        $admin = User::factory()->create();
+        $admin->roles()->sync([$adminRole->id]);
+
+        $paciente = Paciente::create([
+            'user_id' => $admin->id,
+            'nombres' => 'Ana',
+            'apellidos' => 'López',
+            'fecha_nacimiento' => '1990-01-01',
+            'genero' => 'F',
+        ]);
+
+        $orden = Orden::create([
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $admin->id,
+            'total_bruto' => 10.00,
+            'total_neto' => 10.00,
+        ]);
+
+        $this->actingAs($admin)
+            ->get("/dashboard/ordens/{$orden->id}/resultados")
+            ->assertStatus(200)
+            ->assertSee("Resultados Clínicos: {$orden->codigo_orden}");
     }
 
     public function test_admin_can_access_menus_resource(): void

@@ -1,23 +1,28 @@
-<div class="space-y-3 {{ $level > 0 ? 'ml-6 pl-4 border-l-2 border-gray-100 dark:border-gray-800' : '' }}">
+<div class="space-y-3 {{ $level > 0 ? 'ml-2 pl-3 sm:ml-6 sm:pl-4 border-l-2 border-gray-100 dark:border-gray-800' : '' }}">
     @if($nodo->tipo === 'seccion')
         <div class="pt-2 pb-1 border-b border-gray-100 dark:border-gray-800 flex items-center gap-2">
-            <x-filament::icon icon="heroicon-o-folder" class="w-4 h-4 text-sky-500" />
+            <x-filament::icon icon="heroicon-o-folder" class="w-4 h-4 shrink-0 text-sky-500" />
             <h4 class="font-bold text-xs uppercase tracking-wider text-gray-700 dark:text-gray-300">
                 {{ $nodo->nombre }}
             </h4>
         </div>
     @else
-        <!-- Parámetro de Entrada de Resultado -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center py-2 px-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/40 border border-gray-100 dark:border-gray-800/60 transition-colors">
+        @php
+            $tipoDato = $nodo->parametroConfig?->tipo_dato ?? 'numerico';
+            $unidad = $nodo->parametroConfig?->unidad_medida;
+        @endphp
+
+        <!-- Parámetro de Resultado -->
+        <div class="grid grid-cols-1 gap-2 items-center py-2 px-3 rounded-lg border border-gray-100 dark:border-gray-800/60 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/40 md:grid-cols-12 md:gap-4">
             <!-- Etiqueta y Referencia -->
-            <div class="md:col-span-6">
-                <div class="flex items-center gap-2">
+            <div class="min-w-0 md:col-span-7">
+                <div class="flex flex-wrap items-center gap-x-2">
                     <span class="text-sm font-semibold text-gray-900 dark:text-white">
                         {{ $nodo->nombre }}
                     </span>
-                    @if($nodo->parametroConfig?->unidad_medida)
+                    @if($unidad)
                         <span class="text-xs text-gray-500 font-mono italic">
-                            [{{ $nodo->parametroConfig->unidad_medida }}]
+                            [{{ $unidad }}]
                         </span>
                     @endif
                 </div>
@@ -29,76 +34,68 @@
                 @endif
             </div>
 
-            <!-- Input Dinámico según Tipo de Dato -->
-            <div class="md:col-span-6 flex justify-end">
-                @php
-                    $tipoDato = $nodo->parametroConfig?->tipo_dato ?? 'numerico';
-                @endphp
+            <!-- Valor del Resultado -->
+            <div class="md:col-span-5 md:flex md:justify-end">
+                @if($soloLectura)
+                    @php
+                        $tieneValor = array_key_exists($nodo->id, $resultsForm) && filled($resultsForm[$nodo->id]);
+                        $valor = $resultsForm[$nodo->id] ?? null;
+                    @endphp
 
-                @if($tipoDato === 'seleccion')
-                    <select
-                        wire:model="resultsForm.{{ $nodo->id }}"
-                        class="w-full max-w-xs text-sm rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs focus:ring-sky-500 focus:border-sky-500"
-                    >
-                        <option value="">-- Seleccionar --</option>
-                        @if($nodo->parametroConfig?->opciones_seleccion)
-                            @foreach($nodo->parametroConfig->opciones_seleccion as $opcion)
-                                <option value="{{ $opcion }}">{{ $opcion }}</option>
-                            @endforeach
+                    <p class="text-sm font-mono font-semibold text-gray-900 dark:text-white md:text-right">
+                        @if(! array_key_exists($nodo->id, $resultsForm))
+                            <span class="text-gray-400">—</span>
+                        @elseif($tipoDato === 'booleano')
+                            {{ $valor ? 'Positivo / Sí' : 'Negativo / No' }}
+                        @elseif($tieneValor)
+                            {{ $valor }}
+                            @if($unidad)
+                                <span class="text-xs font-normal text-gray-500">{{ $unidad }}</span>
+                            @endif
+                        @else
+                            <span class="text-gray-400">—</span>
                         @endif
-                    </select>
+                    </p>
+
+                @elseif($tipoDato === 'seleccion')
+                    <x-filament::input.wrapper class="w-full md:max-w-xs">
+                        <x-filament::input.select wire:model="resultsForm.{{ $nodo->id }}">
+                            <option value="">-- Seleccionar --</option>
+                            @if($nodo->parametroConfig?->opciones_seleccion)
+                                @foreach($nodo->parametroConfig->opciones_seleccion as $opcion)
+                                    <option value="{{ $opcion }}">{{ $opcion }}</option>
+                                @endforeach
+                            @endif
+                        </x-filament::input.select>
+                    </x-filament::input.wrapper>
 
                 @elseif($tipoDato === 'booleano')
-                    <label class="inline-flex items-center cursor-pointer">
-                        <input
-                            type="checkbox"
-                            wire:model="resultsForm.{{ $nodo->id }}"
-                            class="rounded border-gray-300 dark:border-gray-700 text-sky-600 shadow-xs focus:ring-sky-500 h-5 w-5"
-                        >
-                        <span class="ml-2 text-sm text-gray-700 dark:text-gray-300 font-medium">
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <x-filament::input.checkbox wire:model="resultsForm.{{ $nodo->id }}" />
+                        <span class="text-sm text-gray-700 dark:text-gray-300 font-medium">
                             {{ !empty($resultsForm[$nodo->id]) ? 'Positivo / Sí' : 'Negativo / No' }}
                         </span>
                     </label>
 
-                @elseif($tipoDato === 'formula')
-                    <div class="relative w-full max-w-xs">
-                        <input
+                @elseif($tipoDato === 'formula' || $tipoDato === 'numerico')
+                    <x-filament::input.wrapper class="w-full md:max-w-xs" :suffix="$unidad">
+                        <x-filament::input
                             type="number"
                             step="any"
                             wire:model="resultsForm.{{ $nodo->id }}"
-                            placeholder="Cálculo (Auto / Fx)"
-                            class="w-full text-right text-sm font-mono rounded-lg border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/80 text-gray-900 dark:text-white shadow-xs focus:ring-sky-500 focus:border-sky-500 pr-12"
-                        >
-                        @if($nodo->parametroConfig?->unidad_medida)
-                            <span class="absolute inset-y-0 right-3 flex items-center text-[10px] text-gray-400 font-mono pointer-events-none">
-                                {{ $nodo->parametroConfig->unidad_medida }}
-                            </span>
-                        @endif
-                    </div>
-
-                @elseif($tipoDato === 'numerico')
-                    <div class="relative w-full max-w-xs">
-                        <input
-                            type="number"
-                            step="any"
-                            wire:model="resultsForm.{{ $nodo->id }}"
-                            placeholder="0.00"
-                            class="w-full text-right text-sm font-mono rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs focus:ring-sky-500 focus:border-sky-500 pr-14"
-                        >
-                        @if($nodo->parametroConfig?->unidad_medida)
-                            <span class="absolute inset-y-0 right-3 flex items-center text-[10px] text-gray-400 font-mono pointer-events-none">
-                                {{ $nodo->parametroConfig->unidad_medida }}
-                            </span>
-                        @endif
-                    </div>
+                            :placeholder="$tipoDato === 'formula' ? 'Cálculo (Auto / Fx)' : '0.00'"
+                            class="text-right font-mono"
+                        />
+                    </x-filament::input.wrapper>
 
                 @else
-                    <input
-                        type="text"
-                        wire:model="resultsForm.{{ $nodo->id }}"
-                        placeholder="Observación o resultado..."
-                        class="w-full max-w-xs text-sm rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs focus:ring-sky-500 focus:border-sky-500"
-                    >
+                    <x-filament::input.wrapper class="w-full md:max-w-xs">
+                        <x-filament::input
+                            type="text"
+                            wire:model="resultsForm.{{ $nodo->id }}"
+                            placeholder="Observación o resultado..."
+                        />
+                    </x-filament::input.wrapper>
                 @endif
             </div>
         </div>

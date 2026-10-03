@@ -2,17 +2,20 @@
 
 namespace App\Filament\Resources\Ordens\Tables;
 
+use App\Filament\Resources\Ordens\OrdenResource;
 use App\Models\Orden;
 use App\Models\User;
 use App\Services\OrdenService;
 use App\Services\ReporteLaboratorioService;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -23,6 +26,8 @@ class OrdensTable
 {
     public static function configure(Table $table): Table
     {
+        $esPaciente = OrdenResource::usuarioEsPaciente();
+
         return $table
             ->columns([
                 TextColumn::make('codigo_orden')
@@ -30,13 +35,16 @@ class OrdensTable
                     ->copyable()
                     ->searchable()
                     ->fontFamily('mono')
+                    ->size(TextSize::Small)
                     ->weight('bold')
+                    ->description(fn (Orden $record): string => $record->created_at?->format('d/m/Y H:i') ?? '')
                     ->sortable(),
 
                 TextColumn::make('paciente')
                     ->label('Paciente')
                     ->formatStateUsing(fn ($record): string => "{$record->paciente?->nombres} {$record->paciente?->apellidos}")
                     ->description(fn (Orden $record): string => 'DUI: '.($record->paciente?->dui ?? 'N/A'))
+                    ->hidden($esPaciente)
                     ->searchable(query: function ($query, string $search) {
                         $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
                         $query->whereHas('paciente', function ($q) use ($search, $like) {
@@ -68,10 +76,21 @@ class OrdensTable
                         default => 'gray',
                     }),
 
+                TextColumn::make('detalles.item.nombre')
+                    ->label('Análisis')
+                    ->badge()
+                    ->color('gray')
+                    ->listWithLineBreaks()
+                    ->limitList(2)
+                    ->expandableLimitedList()
+                    ->toggleable(isToggledHiddenByDefault: ! $esPaciente),
+
                 TextColumn::make('tecnico.name')
-                    ->label('Técnico Asignado')
+                    ->label('Técnico')
                     ->placeholder('Sin asignar')
-                    ->searchable(),
+                    ->searchable()
+                    ->hidden($esPaciente)
+                    ->toggleable(),
 
                 TextColumn::make('total_neto')
                     ->label('Total Neto')
@@ -86,7 +105,7 @@ class OrdensTable
                     ->money('USD')
                     ->description(fn (Orden $record): string => match (true) {
                         $record->estado === 'entregada' || $record->total_pagado >= $record->total_neto => 'Pagado Completo',
-                        $record->pago_parcial => 'Saldo Pendiente: $'.number_format(max(0, $record->total_neto - $record->total_pagado), 2),
+                        $record->pago_parcial => 'Saldo: $'.number_format(max(0, $record->total_neto - $record->total_pagado), 2),
                         default => 'Pendiente de Pago',
                     })
                     ->sortable(),
@@ -94,7 +113,8 @@ class OrdensTable
                 TextColumn::make('created_at')
                     ->label('Fecha')
                     ->dateTime('d/m/Y H:i')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
             ->filters([
@@ -110,88 +130,134 @@ class OrdensTable
 
                 SelectFilter::make('tecnico_id')
                     ->label('Técnico')
-                    ->options(fn () => User::whereHas('roles', fn ($q) => $q->where('slug', 'tecnico'))->pluck('name', 'id')),
+                    ->options(fn () => User::whereHas('roles', fn ($q) => $q->where('slug', 'tecnico'))->pluck('name', 'id'))
+                    ->hidden($esPaciente),
             ])
             ->recordActions([
                 Action::make('capturarResultados')
-                    ->label('Resultados')
+                    ->label($esPaciente ? 'Ver Resultados' : 'Resultados')
                     ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                     ->color('primary')
+                    ->unless($esPaciente, fn (Action $action): Action => $action->iconButton()->tooltip('Capturar resultados'))
+                    ->visible(fn (Orden $record): bool => ! $esPaciente || $record->tieneResultadosValidados())
                     ->url(fn (Orden $record): string => route('filament.dashboard.resources.ordens.resultados', ['record' => $record])),
 
-                Action::make('asignarTecnico')
-                    ->label('Asignar Técnico')
-                    ->icon(Heroicon::OutlinedUserPlus)
-                    ->color('info')
-                    ->visible(fn (Orden $record): bool => in_array($record->estado, ['pendiente', 'asignada']))
-                    ->schema([
-                        Select::make('tecnico_id')
-                            ->label('Técnico Responsable')
-                            ->options(fn () => User::whereHas('roles', fn ($q) => $q->where('slug', 'tecnico'))->pluck('name', 'id'))
-                            ->required(),
-                    ])
-                    ->action(function (Orden $record, array $data): void {
-                        $record->update([
-                            'tecnico_id' => $data['tecnico_id'],
-                            'estado' => 'asignada',
-                        ]);
+                ActionGroup::make([
+                    Action::make('asignarTecnico')
+                        ->label('Asignar Técnico')
+                        ->icon(Heroicon::OutlinedUserPlus)
+                        ->color('info')
+                        ->visible(fn (Orden $record): bool => ! $esPaciente && in_array($record->estado, ['pendiente', 'asignada']))
+                        ->schema([
+                            Select::make('tecnico_id')
+                                ->label('Técnico Responsable')
+                                ->options(fn () => User::whereHas('roles', fn ($q) => $q->where('slug', 'tecnico'))->pluck('name', 'id'))
+                                ->required(),
+                        ])
+                        ->action(function (Orden $record, array $data): void {
+                            $record->update([
+                                'tecnico_id' => $data['tecnico_id'],
+                                'estado' => 'asignada',
+                            ]);
 
-                        Notification::make()
-                            ->title('Técnico asignado exitosamente')
-                            ->success()
-                            ->send();
-                    }),
+                            Notification::make()
+                                ->title('Técnico asignado exitosamente')
+                                ->success()
+                                ->send();
+                        }),
 
-                Action::make('entregarCobro')
-                    ->label('Entregar y Cobrar')
-                    ->icon(Heroicon::OutlinedBanknotes)
-                    ->color('success')
-                    ->visible(fn (Orden $record): bool => $record->estado === 'validada')
-                    ->requiresConfirmation()
-                    ->modalHeading('Confirmar Entrega y Cobro Final')
-                    ->modalDescription(fn (Orden $record): string => 'Al entregar la orden, se liquidará cualquier saldo pendiente de $'.number_format(max(0, $record->total_neto - $record->total_pagado), 2)." y pasará al estado final 'Entregada'.")
-                    ->action(function (Orden $record): void {
-                        /** @var User|null $user */
-                        $user = auth()->user();
-                        app(OrdenService::class)->entregar($record->id, $user);
-
-                        Notification::make()
-                            ->title('Orden entregada y liquidada exitosamente')
-                            ->success()
-                            ->send();
-                    }),
-
-                Action::make('descargarPdf')
-                    ->label('Descargar PDF')
-                    ->icon(Heroicon::OutlinedArrowDownTray)
-                    ->color('gray')
-                    ->action(function (Orden $record) {
-                        try {
+                    Action::make('entregarCobro')
+                        ->label('Entregar y Cobrar')
+                        ->icon(Heroicon::OutlinedBanknotes)
+                        ->color('success')
+                        ->visible(fn (Orden $record): bool => ! $esPaciente && $record->estado === 'validada')
+                        ->requiresConfirmation()
+                        ->modalHeading('Confirmar Entrega y Cobro Final')
+                        ->modalDescription(fn (Orden $record): string => 'Al entregar la orden, se liquidará cualquier saldo pendiente de $'.number_format(max(0, $record->total_neto - $record->total_pagado), 2)." y pasará al estado final 'Entregada'.")
+                        ->action(function (Orden $record): void {
                             /** @var User|null $user */
                             $user = auth()->user();
-                            $res = app(ReporteLaboratorioService::class)->generarReportePdf($record->id, $user);
+                            app(OrdenService::class)->entregar($record->id, $user);
 
-                            return response()->streamDownload(function () use ($res): void {
-                                echo $res['pdf'];
-                            }, $res['filename'], [
-                                'Content-Type' => 'application/pdf',
-                            ]);
-                        } catch (\Throwable $th) {
                             Notification::make()
-                                ->title('Error al generar PDF: '.$th->getMessage())
-                                ->danger()
+                                ->title('Orden entregada y liquidada exitosamente')
+                                ->success()
                                 ->send();
-                        }
-                    }),
+                        }),
 
-                EditAction::make(),
-                DeleteAction::make()
-                    ->visible(fn (Orden $record): bool => in_array($record->estado, ['pendiente', 'asignada'])),
+                    Action::make('descargarPdf')
+                        ->label('Descargar PDF')
+                        ->icon(Heroicon::OutlinedArrowDownTray)
+                        ->color('gray')
+                        ->visible(fn (Orden $record): bool => ! $esPaciente || $record->tieneResultadosValidados())
+                        ->action(function (Orden $record) {
+                            try {
+                                /** @var User|null $user */
+                                $user = auth()->user();
+                                $res = app(ReporteLaboratorioService::class)->generarReportePdf($record->id, $user);
+
+                                return response()->streamDownload(function () use ($res): void {
+                                    echo $res['pdf'];
+                                }, $res['filename'], [
+                                    'Content-Type' => 'application/pdf',
+                                ]);
+                            } catch (\Throwable $th) {
+                                Notification::make()
+                                    ->title('Error al generar PDF: '.$th->getMessage())
+                                    ->danger()
+                                    ->send();
+                            }
+                        }),
+
+                    EditAction::make(),
+
+                    self::eliminarOrdenAction($esPaciente),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Elimina la orden aplicando las reglas de negocio de OrdenService.
+     *
+     * Para el paciente se presenta como "Cancelar Orden" y solo está disponible
+     * mientras la orden siga 'pendiente' (ver OrdenResource::canDelete()).
+     */
+    private static function eliminarOrdenAction(bool $esPaciente): DeleteAction
+    {
+        $action = DeleteAction::make()
+            ->visible(fn (Orden $record): bool => in_array($record->estado, ['pendiente', 'asignada']))
+            ->using(function (Orden $record): bool {
+                try {
+                    /** @var User|null $user */
+                    $user = auth()->user();
+                    app(OrdenService::class)->destroy($record->id, $user);
+
+                    return true;
+                } catch (\Throwable $th) {
+                    Notification::make()
+                        ->title('No se pudo eliminar la orden: '.$th->getMessage())
+                        ->danger()
+                        ->send();
+
+                    return false;
+                }
+            });
+
+        if ($esPaciente) {
+            $action
+                ->label('Cancelar Orden')
+                ->icon(Heroicon::OutlinedXCircle)
+                ->modalHeading('Cancelar orden de laboratorio')
+                ->modalDescription('La orden se eliminará y no podrá recuperarse. ¿Deseas continuar?')
+                ->modalSubmitActionLabel('Sí, cancelar orden')
+                ->successNotificationTitle('Orden cancelada');
+        }
+
+        return $action;
     }
 }

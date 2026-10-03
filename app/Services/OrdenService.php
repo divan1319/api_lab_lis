@@ -20,6 +20,8 @@ class OrdenService
     /**
      * Crea una nueva orden con sus detalles dentro de una transacción.
      *
+     * Si quien crea la orden es un paciente, se normaliza con prepararOrdenDePaciente().
+     *
      * @param  array{
      *     paciente_id: int,
      *     recepcionista_id: int,
@@ -35,6 +37,10 @@ class OrdenService
      */
     public function create(array $data, ?User $user = null): Orden
     {
+        if ($user && $user->hasRole('paciente')) {
+            $data = $this->prepararOrdenDePaciente($data, $user);
+        }
+
         return DB::transaction(function () use ($data, $user) {
             $totalBruto = (float) ($data['total_bruto'] ?? $data['total'] ?? 0);
             $porcentajeDescuento = (float) ($data['porcentaje_descuento'] ?? 0);
@@ -92,6 +98,66 @@ class OrdenService
 
             return $orden;
         });
+    }
+
+    /**
+     * Normaliza una orden solicitada por el propio paciente.
+     *
+     * - Se asigna siempre a la ficha activa del paciente autenticado.
+     * - Los montos se recalculan con los precios vigentes del catálogo, sin descuento.
+     * - Queda pendiente de pago: el saldo se liquida en recepción al entregarla.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{
+     *     paciente_id: int,
+     *     recepcionista_id: int,
+     *     total_bruto: float,
+     *     porcentaje_descuento: float,
+     *     total_neto: float,
+     *     pago_parcial: bool,
+     *     cantidad_pago_parcial: null,
+     *     total_pagado: float,
+     *     items: array<int, array{id: int}>
+     * }
+     *
+     * @throws \Exception Si el usuario no tiene ficha activa o algún análisis no está disponible.
+     */
+    private function prepararOrdenDePaciente(array $data, User $user): array
+    {
+        $paciente = $user->paciente()->where('activo', true)->first();
+
+        if (! $paciente) {
+            throw new \Exception('El usuario no tiene una ficha de paciente activa.');
+        }
+
+        $itemIds = collect($data['items'] ?? [])
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->unique()
+            ->values();
+
+        $itemsDisponibles = ItemCatalogo::query()
+            ->whereIn('id', $itemIds)
+            ->where('activo', true)
+            ->get();
+
+        if ($itemIds->isEmpty() || $itemsDisponibles->count() !== $itemIds->count()) {
+            throw new \Exception('Uno o más análisis seleccionados no están disponibles.');
+        }
+
+        $totalBruto = round((float) $itemsDisponibles->sum('precio'), 2);
+
+        return [
+            'paciente_id' => $paciente->id,
+            'recepcionista_id' => $user->id,
+            'total_bruto' => $totalBruto,
+            'porcentaje_descuento' => 0.0,
+            'total_neto' => $totalBruto,
+            'pago_parcial' => false,
+            'cantidad_pago_parcial' => null,
+            'total_pagado' => 0.0,
+            'items' => $itemIds->map(fn (int $id): array => ['id' => $id])->all(),
+        ];
     }
 
     /**

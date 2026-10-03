@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Ordens\Schemas;
 
+use App\Filament\Resources\Ordens\OrdenResource;
 use App\Models\ItemCatalogo;
 use App\Models\Paciente;
 use App\Models\User;
@@ -10,6 +11,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -19,11 +21,16 @@ class OrdenForm
 {
     public static function configure(Schema $schema): Schema
     {
+        $esPaciente = OrdenResource::usuarioEsPaciente();
+
         return $schema
+            ->columns(['default' => 1, 'xl' => 3])
             ->components([
-                Section::make('Información del Paciente y Recepción')
-                    ->schema([
-                        Grid::make(2)->schema([
+                Group::make([
+                    Section::make('Información del Paciente y Recepción')
+                        ->hidden($esPaciente)
+                        ->columns(['default' => 1, 'md' => 2])
+                        ->schema([
                             Select::make('paciente_id')
                                 ->label('Paciente')
                                 ->options(function () {
@@ -37,7 +44,7 @@ class OrdenForm
                                 ->searchable()
                                 ->required()
                                 ->createOptionForm([
-                                    Grid::make(2)->schema([
+                                    Grid::make(['default' => 1, 'md' => 2])->schema([
                                         TextInput::make('nombres')->required(),
                                         TextInput::make('apellidos')->required(),
                                         DatePicker::make('fecha_nacimiento')->required()->maxDate(now()),
@@ -56,32 +63,35 @@ class OrdenForm
                                 ->default(fn () => auth()->id())
                                 ->required(),
                         ]),
-                    ]),
 
-                Section::make('Exámenes y Perfiles Solicitados')
-                    ->description('Selecciona los exámenes individuales o paquetes de análisis para la orden.')
-                    ->schema([
-                        Select::make('items')
-                            ->label('Seleccionar Análisis')
-                            ->options(function () {
-                                return ItemCatalogo::where('activo', true)
-                                    ->get()
-                                    ->mapWithKeys(fn (ItemCatalogo $item): array => [
-                                        $item->id => "[{$item->codigo_interno}] {$item->nombre} (".ucfirst($item->tipo).') - $'.number_format($item->precio, 2),
-                                    ]);
-                            })
-                            ->multiple()
-                            ->searchable()
-                            ->required()
-                            ->live()
-                            ->afterStateUpdated(function (Get $get, Set $set, ?array $state): void {
-                                self::calcularTotales($get, $set, $state);
-                            }),
-                    ]),
+                    Section::make($esPaciente ? 'Análisis a Solicitar' : 'Exámenes y Perfiles Solicitados')
+                        ->description($esPaciente
+                            ? 'Selecciona los exámenes o perfiles que deseas realizarte.'
+                            : 'Selecciona los exámenes individuales o paquetes de análisis para la orden.')
+                        ->schema([
+                            Select::make('items')
+                                ->label('Seleccionar Análisis')
+                                ->options(function () {
+                                    return ItemCatalogo::where('activo', true)
+                                        ->get()
+                                        ->mapWithKeys(fn (ItemCatalogo $item): array => [
+                                            $item->id => "[{$item->codigo_interno}] {$item->nombre} (".ucfirst($item->tipo).') - $'.number_format($item->precio, 2),
+                                        ]);
+                                })
+                                ->multiple()
+                                ->searchable()
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function (Get $get, Set $set, ?array $state): void {
+                                    self::calcularTotales($get, $set, $state);
+                                }),
+                        ]),
+                ])->columnSpan(['xl' => 2]),
 
-                Section::make('Condiciones de Pago y Descuento')
-                    ->schema([
-                        Grid::make(2)->schema([
+                Group::make([
+                    Section::make('Condiciones de Pago y Descuento')
+                        ->hidden($esPaciente)
+                        ->schema([
                             Toggle::make('aplicar_descuento')
                                 ->label('¿Aplicar Descuento?')
                                 ->live()
@@ -112,37 +122,43 @@ class OrdenForm
                                 ->live(onBlur: true)
                                 ->afterStateUpdated(fn (Get $get, Set $set) => self::calcularTotales($get, $set)),
                         ]),
-                    ]),
 
-                Section::make('Resumen Financiero')
-                    ->schema([
-                        Grid::make(4)->schema([
+                    Section::make('Resumen Financiero')
+                        ->description($esPaciente
+                            ? 'La orden quedará pendiente de pago; el saldo se cancela en recepción.'
+                            : null)
+                        ->columns(['default' => 1, 'sm' => 2])
+                        ->schema([
                             TextInput::make('total_bruto')
                                 ->label('Total Bruto')
                                 ->prefix('$')
                                 ->default(0.00)
-                                ->readOnly(),
+                                ->readOnly()
+                                ->hidden($esPaciente),
 
                             TextInput::make('monto_descuento')
                                 ->label('Descuento ($)')
                                 ->prefix('-$')
                                 ->default(0.00)
                                 ->readOnly()
-                                ->dehydrated(false),
+                                ->dehydrated(false)
+                                ->hidden($esPaciente),
 
                             TextInput::make('total_neto')
-                                ->label('Total Neto')
+                                ->label($esPaciente ? 'Total Estimado' : 'Total Neto')
                                 ->prefix('$')
                                 ->default(0.00)
-                                ->readOnly(),
+                                ->readOnly()
+                                ->columnSpan($esPaciente ? 'full' : 1),
 
                             TextInput::make('total_pagado')
                                 ->label('Total Cobrado')
                                 ->prefix('$')
                                 ->default(0.00)
-                                ->readOnly(),
+                                ->readOnly()
+                                ->hidden($esPaciente),
                         ]),
-                    ]),
+                ])->columnSpan(['xl' => 1]),
             ]);
     }
 

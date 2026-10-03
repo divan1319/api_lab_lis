@@ -11,18 +11,29 @@ use App\Services\ReporteLaboratorioService;
 use App\Services\ResultadoService;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Livewire\Attributes\Locked;
 
+/**
+ * @property Orden $record
+ */
 class CapturarResultados extends Page
 {
+    use InteractsWithRecord;
+
     protected static string $resource = OrdenResource::class;
 
     protected string $view = 'filament.resources.ordens.pages.capturar-resultados';
 
-    public Orden $record;
-
     public ?int $selectedExamenId = null;
+
+    /**
+     * Los pacientes consultan sus resultados sin poder capturarlos ni validarlos.
+     */
+    #[Locked]
+    public bool $soloLectura = false;
 
     /**
      * @var array<int, mixed>
@@ -34,6 +45,9 @@ class CapturarResultados extends Page
         /** @var User|null $user */
         $user = auth()->user();
         $this->record = app(OrdenService::class)->find((int) $record, $user);
+        $this->soloLectura = (bool) $user?->hasRole('paciente');
+
+        abort_if($this->soloLectura && ! $this->record->tieneResultadosValidados(), 403);
 
         // Auto-seleccionar el primer examen de la orden
         $primerExamen = $this->obtenerPrimerExamen();
@@ -44,6 +58,10 @@ class CapturarResultados extends Page
 
     public function getTitle(): string
     {
+        if ($this->soloLectura) {
+            return "Resultados: {$this->record->codigo_orden}";
+        }
+
         return "Resultados Clínicos: {$this->record->codigo_orden}";
     }
 
@@ -170,6 +188,8 @@ class CapturarResultados extends Page
 
     public function guardarResultados(): void
     {
+        abort_if($this->soloLectura, 403);
+
         if (! $this->selectedExamenId) {
             return;
         }
@@ -207,6 +227,8 @@ class CapturarResultados extends Page
 
     public function finalizarOrden(): void
     {
+        abort_if($this->soloLectura, 403);
+
         /** @var User|null $user */
         $user = auth()->user();
         app(OrdenService::class)->finalizar($this->record->id, $user);
