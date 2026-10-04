@@ -22,6 +22,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\HtmlString;
 
 class OrdensTable
 {
@@ -110,8 +111,8 @@ class OrdensTable
                     ->label('Cobrado')
                     ->money('USD')
                     ->description(fn (Orden $record): string => match (true) {
-                        $record->estado === 'entregada' || $record->total_pagado >= $record->total_neto => 'Pagado Completo',
-                        $record->pago_parcial => 'Saldo: $'.number_format(max(0, $record->total_neto - $record->total_pagado), 2),
+                        $record->estado === 'entregada' || $record->saldoPendiente() <= 0 => 'Pagado Completo',
+                        $record->pago_parcial => 'Saldo: $'.number_format($record->saldoPendiente(), 2),
                         default => 'Pendiente de Pago',
                     })
                     ->sortable(),
@@ -183,7 +184,10 @@ class OrdensTable
                         ->visible(fn (Orden $record): bool => ! $esPaciente && $record->estado === 'validada')
                         ->requiresConfirmation()
                         ->modalHeading('Confirmar Entrega y Cobro Final')
-                        ->modalDescription(fn (Orden $record): string => 'Al entregar la orden, se liquidará cualquier saldo pendiente de $'.number_format(max(0, $record->total_neto - $record->total_pagado), 2)." y pasará al estado final 'Entregada'.")
+                        ->modalDescription(fn (Orden $record): HtmlString => self::resumenDeCobro($record))
+                        ->modalSubmitActionLabel(fn (Orden $record): string => $record->saldoPendiente() > 0
+                            ? 'Cobrar $'.number_format($record->saldoPendiente(), 2).' y entregar'
+                            : 'Confirmar entrega')
                         ->action(function (Orden $record): void {
                             /** @var User|null $user */
                             $user = auth()->user();
@@ -229,6 +233,28 @@ class OrdensTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Desglose del cobro que muestra el modal de entrega: total, lo ya abonado y lo que falta cobrar.
+     */
+    private static function resumenDeCobro(Orden $record): HtmlString
+    {
+        $formatear = fn (float $monto): string => '$'.number_format($monto, 2);
+        $saldo = $record->saldoPendiente();
+
+        $mensaje = $saldo > 0
+            ? 'Al confirmar se registra el cobro del saldo y la orden pasa al estado final <strong>Entregada</strong>.'
+            : 'La orden ya está pagada; al confirmar pasa al estado final <strong>Entregada</strong>.';
+
+        return new HtmlString(
+            '<div class="space-y-1 text-left">'
+            .'<p>Total de la orden: <strong>'.$formatear((float) $record->total_neto).'</strong></p>'
+            .'<p>Ya abonado: <strong>'.$formatear((float) $record->total_pagado).'</strong></p>'
+            .'<p>A cobrar ahora: <strong>'.$formatear($saldo).'</strong></p>'
+            .'<p class="pt-2">'.$mensaje.'</p>'
+            .'</div>'
+        );
     }
 
     /**

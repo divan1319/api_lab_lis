@@ -106,12 +106,18 @@ class OrdenResource extends Resource
     }
 
     /**
-     * Los pacientes no pueden modificar órdenes; solo el personal del laboratorio.
+     * Los pacientes no pueden modificar órdenes, y el personal solo las que siguen pendientes o asignadas.
+     *
+     * @param  Orden  $record
      */
     public static function getEditAuthorizationResponse(Model $record): Response
     {
         if (static::usuarioEsPaciente()) {
             return Response::deny();
+        }
+
+        if (! $record->esEditable()) {
+            return Response::deny('Solo se pueden editar órdenes pendientes o asignadas.');
         }
 
         return parent::getEditAuthorizationResponse($record);

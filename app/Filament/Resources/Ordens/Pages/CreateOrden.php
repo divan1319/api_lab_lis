@@ -49,7 +49,6 @@ class CreateOrden extends CreateRecord
                 'total_neto' => (float) ($data['total_neto'] ?? 0),
                 'pago_parcial' => (bool) ($data['pago_parcial'] ?? false),
                 'cantidad_pago_parcial' => (float) ($data['cantidad_pago_parcial'] ?? 0),
-                'total_pagado' => (float) ($data['total_pagado'] ?? 0),
                 'items' => $formattedItems,
             ], $user);
         } catch (\Exception $exception) {

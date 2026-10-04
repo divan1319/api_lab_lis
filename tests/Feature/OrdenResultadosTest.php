@@ -705,7 +705,7 @@ class OrdenResultadosTest extends TestCase
             'total_bruto' => 8.00,
             'porcentaje_descuento' => 0,
             'total_neto' => 8.00,
-            'total_pagado' => 8.00,
+            'total_pagado' => 0,
             'pago_parcial' => false,
             'cantidad_pago_parcial' => null,
         ]);

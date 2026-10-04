@@ -21,6 +21,8 @@ class OrdenService
      * Crea una nueva orden con sus detalles dentro de una transacción.
      *
      * Si quien crea la orden es un paciente, se normaliza con prepararOrdenDePaciente().
+     * La orden nace pendiente de pago: solo se registra como cobrado el abono inicial
+     * (pago parcial); el saldo se liquida al entregarla (EntregarOrdenAction).
      *
      * @param  array{
      *     paciente_id: int,
@@ -52,9 +54,7 @@ class OrdenService
             $pagoParcial = (bool) ($data['pago_parcial'] ?? false);
             $cantidadPagoParcial = $pagoParcial ? (float) ($data['cantidad_pago_parcial'] ?? 0) : null;
 
-            $totalPagado = isset($data['total_pagado'])
-                ? (float) $data['total_pagado']
-                : ($pagoParcial ? ($cantidadPagoParcial ?? 0) : $totalNeto);
+            $totalPagado = $pagoParcial ? min($totalNeto, $cantidadPagoParcial ?? 0) : 0.0;
 
             $recepcionistaId = ($user && $user->hasRole('secretaria'))
                 ? $user->id

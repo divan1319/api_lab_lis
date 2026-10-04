@@ -44,8 +44,9 @@ class Orden extends Model
             if (! isset($orden->total_bruto)) {
                 $orden->total_bruto = $orden->total_neto ?? 0;
             }
+            // La orden nace pendiente de pago: solo cuenta el abono inicial, si lo hay.
             if (! isset($orden->total_pagado)) {
-                $orden->total_pagado = $orden->pago_parcial ? ($orden->cantidad_pago_parcial ?? 0) : ($orden->total_neto ?? 0);
+                $orden->total_pagado = $orden->pago_parcial ? ($orden->cantidad_pago_parcial ?? 0) : 0;
             }
         });
     }
@@ -92,6 +93,22 @@ class Orden extends Model
     public static function personalPuedeVerResultados(User $user): bool
     {
         return Gate::forUser($user)->any(['resultados.view', 'resultados.capture']);
+    }
+
+    /**
+     * Los exámenes, el paciente y los montos solo se pueden modificar antes de que el técnico procese la orden.
+     */
+    public function esEditable(): bool
+    {
+        return in_array($this->estado, ['pendiente', 'asignada'], true);
+    }
+
+    /**
+     * Monto que falta cobrar para liquidar la orden.
+     */
+    public function saldoPendiente(): float
+    {
+        return max(0, round((float) $this->total_neto - (float) $this->total_pagado, 2));
     }
 
     /**

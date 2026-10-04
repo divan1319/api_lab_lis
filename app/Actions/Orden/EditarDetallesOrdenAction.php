@@ -70,7 +70,7 @@ class EditarDetallesOrdenAction
      */
     private function validateEditable(Orden $orden): void
     {
-        if (! in_array($orden->estado, ['pendiente', 'asignada'], true)) {
+        if (! $orden->esEditable()) {
             throw new \Exception(
                 "La orden se encuentra en estado '{$orden->estado}' y no puede ser modificada."
             );
@@ -186,12 +186,13 @@ class EditarDetallesOrdenAction
                 : null;
         }
 
-        if (array_key_exists('total_pagado', $data)) {
-            $orden->total_pagado = (float) $data['total_pagado'];
-        } else {
+        // Lo cobrado solo cambia si se modifica el abono; el saldo se liquida al entregar la orden.
+        if (array_key_exists('pago_parcial', $data) || array_key_exists('cantidad_pago_parcial', $data)) {
             $orden->total_pagado = $orden->pago_parcial
-                ? ($orden->cantidad_pago_parcial ?? 0)
-                : $orden->total_neto;
+                ? min((float) $orden->total_neto, (float) ($orden->cantidad_pago_parcial ?? 0))
+                : 0;
+        } else {
+            $orden->total_pagado = min((float) $orden->total_neto, (float) $orden->total_pagado);
         }
     }
 }

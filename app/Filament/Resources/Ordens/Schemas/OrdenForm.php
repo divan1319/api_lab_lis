@@ -152,10 +152,20 @@ class OrdenForm
                                 ->columnSpan($esPaciente ? 'full' : 1),
 
                             TextInput::make('total_pagado')
-                                ->label('Total Cobrado')
+                                ->label('Abono Cobrado')
                                 ->prefix('$')
                                 ->default(0.00)
                                 ->readOnly()
+                                ->dehydrated(false)
+                                ->hidden($esPaciente),
+
+                            TextInput::make('saldo_pendiente')
+                                ->label('Saldo a Cobrar al Entregar')
+                                ->prefix('$')
+                                ->default(0.00)
+                                ->readOnly()
+                                ->dehydrated(false)
+                                ->columnSpanFull()
                                 ->hidden($esPaciente),
                         ]),
                 ])->columnSpan(['xl' => 1]),
@@ -187,9 +197,10 @@ class OrdenForm
             $abono = (float) ($get('cantidad_pago_parcial') ?? 0);
             $totalPagado = min($totalNeto, $abono);
         } else {
-            $totalPagado = $totalNeto;
+            $totalPagado = 0.0;
         }
 
         $set('total_pagado', number_format($totalPagado, 2, '.', ''));
+        $set('saldo_pendiente', number_format(max(0, $totalNeto - $totalPagado), 2, '.', ''));
     }
 }
