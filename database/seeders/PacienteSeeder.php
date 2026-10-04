@@ -15,7 +15,7 @@ class PacienteSeeder extends Seeder
      */
     public function run(): void
     {
-        $rolPaciente = Role::firstOrCreate(
+        $rolPaciente = Role::query()->firstOrCreate(
             ['slug' => 'paciente'],
             [
                 'name' => 'Paciente',
