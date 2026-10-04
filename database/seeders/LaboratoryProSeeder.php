@@ -19,7 +19,7 @@ class LaboratoryProSeeder extends Seeder
             'nombre' => 'Hemograma Completo',
             'tipo' => 'examen',
             'precio' => 15.00,
-            'codigo_interno' => 'HEM-001',
+            'codigo_interno' => 'EXM-00001',
         ]);
 
         // Parámetro: Hemoglobina
@@ -56,7 +56,7 @@ class LaboratoryProSeeder extends Seeder
             'nombre' => 'General de Heces',
             'tipo' => 'examen',
             'precio' => 10.00,
-            'codigo_interno' => 'HEC-001',
+            'codigo_interno' => 'EXM-00002',
         ]);
 
         // SECCIÓN: EXAMEN MACROSCÓPICO
@@ -117,7 +117,7 @@ class LaboratoryProSeeder extends Seeder
             'nombre' => 'Perfil Chequeo Ejecutivo',
             'tipo' => 'perfil',
             'precio' => 22.00, // Descuento aplicado (15+10 = 25 -> 22)
-            'codigo_interno' => 'PER-EXE',
+            'codigo_interno' => 'PRF-00001',
         ]);
 
         // Aquí usamos la tabla perfil_contenido (relación muchos a muchos)
