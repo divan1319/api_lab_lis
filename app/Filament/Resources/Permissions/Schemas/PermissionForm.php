@@ -23,7 +23,7 @@ class PermissionForm
                             ->required()
                             ->maxLength(255),
                         TextInput::make('slug')
-                            ->label('Identificador (Slug)')
+                            ->label('Identificador')
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(255),

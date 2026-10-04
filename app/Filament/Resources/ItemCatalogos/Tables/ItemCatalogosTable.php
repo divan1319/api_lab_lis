@@ -51,7 +51,7 @@ class ItemCatalogosTable
                     ->sortable(),
                 TextColumn::make('precio')
                     ->label('Precio')
-                    ->money('USD')
+                    ->money('USD', locale: 'es_SV')
                     ->sortable(),
                 IconColumn::make('activo')
                     ->label('Activo')

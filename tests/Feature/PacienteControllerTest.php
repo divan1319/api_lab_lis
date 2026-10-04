@@ -167,6 +167,22 @@ class PacienteControllerTest extends TestCase
         $this->assertTrue($user->hasRole('paciente'));
     }
 
+    public function test_api_messages_are_in_spanish(): void
+    {
+        $this->getJson('/api/pacientes')
+            ->assertStatus(401)
+            ->assertJsonPath('message', 'No autenticado.');
+
+        Sanctum::actingAs($this->authUser);
+
+        $this->postJson('/api/pacientes', [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors([
+                'email' => 'El campo correo electrónico es obligatorio.',
+                'fecha_nacimiento' => 'El campo fecha de nacimiento es obligatorio.',
+            ]);
+    }
+
     public function test_store_validates_required_fields(): void
     {
         Sanctum::actingAs($this->authUser);

@@ -101,7 +101,7 @@ class OrdensTable
 
                 TextColumn::make('total_neto')
                     ->label('Total Neto')
-                    ->money('USD')
+                    ->money('USD', locale: 'es_SV')
                     ->description(fn (Orden $record): ?string => $record->porcentaje_descuento > 0
                         ? "-{$record->porcentaje_descuento}% (Bruto: $".number_format($record->total_bruto, 2).')'
                         : null)
@@ -109,7 +109,7 @@ class OrdensTable
 
                 TextColumn::make('total_pagado')
                     ->label('Cobrado')
-                    ->money('USD')
+                    ->money('USD', locale: 'es_SV')
                     ->description(fn (Orden $record): string => match (true) {
                         $record->estado === 'entregada' || $record->saldoPendiente() <= 0 => 'Pagado Completo',
                         $record->pago_parcial => 'Saldo: $'.number_format($record->saldoPendiente(), 2),

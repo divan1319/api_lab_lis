@@ -32,7 +32,7 @@ class RoleForm
                                 }
                             }),
                         TextInput::make('slug')
-                            ->label('Identificador (Slug)')
+                            ->label('Identificador')
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(255),

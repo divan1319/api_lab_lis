@@ -44,7 +44,7 @@ class RolesRelationManager extends RelationManager
                     ->sortable(),
 
                 TextColumn::make('slug')
-                    ->label('Identificador (Slug)')
+                    ->label('Identificador')
                     ->badge()
                     ->color('info'),
 

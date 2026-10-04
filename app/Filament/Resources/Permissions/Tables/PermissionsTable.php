@@ -22,7 +22,7 @@ class PermissionsTable
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label('Identificador')
                     ->badge()
                     ->color('gray')
                     ->searchable(),

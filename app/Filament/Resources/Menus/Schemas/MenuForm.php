@@ -34,7 +34,7 @@ class MenuForm
                             }),
 
                         TextInput::make('slug')
-                            ->label('Identificador (Slug)')
+                            ->label('Identificador')
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(100)
@@ -61,11 +61,11 @@ class MenuForm
                             ->label('Tipo de Menú')
                             ->required()
                             ->options([
-                                'link' => 'Link (Enlace directo)',
-                                'dropdown' => 'Dropdown (Desplegable)',
-                                'header' => 'Header (Título de sección)',
-                                'divider' => 'Divider (Línea divisoria)',
-                                'detail' => 'Detail (Detalle)',
+                                'link' => 'Enlace directo',
+                                'dropdown' => 'Desplegable',
+                                'header' => 'Título de sección',
+                                'divider' => 'Línea divisoria',
+                                'detail' => 'Detalle',
                             ])
                             ->default('link'),
 
@@ -80,7 +80,7 @@ class MenuForm
                             ->searchable(),
 
                         TextInput::make('sort_order')
-                            ->label('Orden (Sort Order)')
+                            ->label('Orden de aparición')
                             ->numeric()
                             ->default(0)
                             ->step(1),

@@ -32,7 +32,7 @@ class MenusTable
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label('Identificador')
                     ->badge()
                     ->color('gray')
                     ->searchable(),
@@ -54,7 +54,14 @@ class MenusTable
                         'detail' => 'purple',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn (string $state): string => ucfirst($state)),
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'link' => 'Enlace',
+                        'dropdown' => 'Desplegable',
+                        'header' => 'Encabezado',
+                        'divider' => 'Divisor',
+                        'detail' => 'Detalle',
+                        default => ucfirst($state),
+                    }),
 
                 TextColumn::make('roles_count')
                     ->label('Roles con Acceso')
@@ -81,11 +88,11 @@ class MenusTable
                 SelectFilter::make('type')
                     ->label('Tipo de Menú')
                     ->options([
-                        'link' => 'Link',
-                        'dropdown' => 'Dropdown',
-                        'header' => 'Header',
-                        'divider' => 'Divider',
-                        'detail' => 'Detail',
+                        'link' => 'Enlace',
+                        'dropdown' => 'Desplegable',
+                        'header' => 'Encabezado',
+                        'divider' => 'Divisor',
+                        'detail' => 'Detalle',
                     ]),
                 SelectFilter::make('parent_id')
                     ->label('Menú Padre')

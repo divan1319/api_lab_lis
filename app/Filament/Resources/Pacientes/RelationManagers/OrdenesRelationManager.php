@@ -84,11 +84,11 @@ class OrdenesRelationManager extends RelationManager
 
                 TextColumn::make('total_neto')
                     ->label('Total')
-                    ->money('USD'),
+                    ->money('USD', locale: 'es_SV'),
 
                 TextColumn::make('total_pagado')
                     ->label('Abonado')
-                    ->money('USD'),
+                    ->money('USD', locale: 'es_SV'),
 
                 TextColumn::make('created_at')
                     ->label('Fecha')

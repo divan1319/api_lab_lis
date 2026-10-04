@@ -45,7 +45,7 @@ class MenusRelationManager extends RelationManager
                     ->sortable(),
 
                 TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label('Identificador')
                     ->badge()
                     ->color('gray'),
 

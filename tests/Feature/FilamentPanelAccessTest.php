@@ -19,7 +19,9 @@ class FilamentPanelAccessTest extends TestCase
     {
         $response = $this->get('/dashboard/login');
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('Entre a su cuenta')
+            ->assertSee('Correo electrónico');
     }
 
     public function test_unauthenticated_user_is_redirected_to_login(): void

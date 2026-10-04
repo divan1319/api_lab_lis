@@ -1,0 +1,20 @@
+{
+    "Forbidden": "Acceso prohibido",
+    "Not Found": "No encontrado",
+    "Page Expired": "Página expirada",
+    "Payment Required": "Pago requerido",
+    "Server Error": "Error del servidor",
+    "Service Unavailable": "Servicio no disponible",
+    "Too Many Requests": "Demasiadas solicitudes",
+    "Unauthorized": "No autorizado",
+    "Unauthenticated.": "No autenticado.",
+    "This action is unauthorized.": "No tienes autorización para realizar esta acción.",
+    "This password reset link will expire in :count minutes.": "Este enlace para restablecer la contraseña expirará en :count minutos.",
+    "Reset Password": "Restablecer contraseña",
+    "Reset Password Notification": "Notificación para restablecer contraseña",
+    "You are receiving this email because we received a password reset request for your account.": "Recibes este correo porque solicitaron restablecer la contraseña de tu cuenta.",
+    "If you did not request a password reset, no further action is required.": "Si no solicitaste restablecer la contraseña, no es necesario hacer nada más.",
+    "Hello!": "¡Hola!",
+    "Regards,": "Saludos,",
+    "Whoops!": "¡Ups!"
+}
