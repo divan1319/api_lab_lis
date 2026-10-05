@@ -24,8 +24,15 @@ class UserSeeder extends Seeder
             'password' => Hash::make('password'),
         ]);
 
+        $user2 = User::create([
+            'name' => 'Usuario Prueba',
+            'email' => 'usuario@prueba.com',
+            'password' => Hash::make('password'),
+        ]);
+
         // Asigna el rol de administrador
         $user->roles()->sync([Role::query()->where('slug', 'admin')->first()->id]);
+        $user2->roles()->sync([Role::query()->where('slug', 'admin')->first()->id]);
 
         // Asigna los menús activos al rol de administrador
         $rolId = Role::query()->where('slug', 'admin')->first()->id;
