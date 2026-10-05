@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionsSeeder::class,
             PacienteSeeder::class,
             SecretariaSeeder::class,
-            RolePermissionsSeeder::class
+            RolePermissionsSeeder::class,
         ]);
 
     }
